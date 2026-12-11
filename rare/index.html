@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0B231C">
+<meta name="description" content="Rare Coin: name the answer nobody else will. A daily survey game about earning money.">
+<title>Rare Coin · Daily Earn Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23C9CFD5'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23D8B14A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/survey.css">
+</head>
+<body class="survey theme-rare">
+<main class="app" id="app"></main>
+<script src="../assets/js/core.js"></script>
+<script src="../data/prompts.js"></script>
+<script>
+window.SURVEY = {
+  game: "rare",
+  name: "Rare Coin",
+  tagline: "Name the answer nobody else will.",
+  hint: "▼ rarer answers mint bigger coins ▼",
+  howto: [
+    "7 prompts a round, 25 seconds each.",
+    "Type one answer. The fewer people who’d think of it, the bigger the coin.",
+    "Answers that don’t fit bounce back, so keep trying until time runs out.",
+    "Daily is the same for everyone and you get one try. Unlimited deals fresh rounds from the whole prompt pool."
+  ]
+};
+</script>
+<script src="../assets/js/survey.js"></script>
+</body>
+</html>

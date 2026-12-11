@@ -1,0 +1,124 @@
+/* Four Figures: sort 16 tiles into four groups */
+.ff {
+  --l1: #A6DFC0;   /* $    mint    */
+  --l2: #A7C7F2;   /* $$   sky     */
+  --l3: #F6BA8F;   /* $$$  apricot */
+  --l4: #EDC95A;   /* $$$$ gold    */
+  --bar-ink: #16181D;
+  --tile-bg: #FFFFFF;
+  --tile-ink: var(--ink);
+  --sel-bg: #0B5E3F;
+  --sel-ink: #FFFFFF;
+  --gap: 8px;
+  --tile-h: clamp(64px, min(20vw, 10dvh), 84px);
+  --accent: var(--mint);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.force-light) .ff { --tile-bg: #252930; --sel-bg: #12A26B; --sel-ink: #06140E; }
+}
+@media (min-width: 560px) { .ff { --gap: 10px; } }
+
+.gf { max-width: 640px; margin: 0 auto; padding: 6px 16px calc(36px + env(safe-area-inset-bottom)); }
+.gf-head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; }
+.gf-label { margin: 0; font-size: .82rem; font-weight: 650; color: var(--ink-3); letter-spacing: .01em; }
+.gf-prompt { text-align: center; margin: 14px 0 14px; font-size: 1.02rem; color: var(--ink-2); }
+
+.board { display: grid; gap: var(--gap); }
+.solved { display: grid; gap: var(--gap); }
+.solved:empty { display: none; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.grid:empty { display: none; }
+
+/* A tile is a transparent shell (moved by FLIP springs) around a face (pressed, selected, hopped). */
+.tile {
+  display: block; height: var(--tile-h); padding: 0; margin: 0; border: 0; background: none;
+  border-radius: 12px; will-change: transform; -webkit-touch-callout: none;
+}
+.tile .face {
+  display: flex; align-items: center; justify-content: center; height: 100%; border-radius: 12px;
+  background: var(--tile-bg); color: var(--tile-ink);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .06), var(--shadow-1);
+  transition: background-color .16s ease, color .16s ease, transform .32s var(--ease), box-shadow .2s ease;
+  padding: 0 5px;
+}
+.tile .t {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden;
+  font-family: var(--font-display); font-weight: 750; text-transform: uppercase; letter-spacing: .01em;
+  line-height: 1.08; text-align: center; overflow-wrap: normal; word-break: keep-all;
+}
+.tile:active .face { transform: scale(.94); transition-duration: .08s; }
+.tile[aria-pressed="true"] .face { background: var(--sel-bg); color: var(--sel-ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .12); }
+.ff.done .tile { pointer-events: none; }
+
+@keyframes ff-hop { 0% { transform: none; } 45% { transform: translateY(-9px); } 100% { transform: none; } }
+@keyframes ff-jiggle { 0%, 100% { transform: none; } 18% { transform: translateX(-7px); } 38% { transform: translateX(7px); } 58% { transform: translateX(-5px); } 78% { transform: translateX(4px); } }
+.tile .face.hop { animation: ff-hop .34s cubic-bezier(.3, .7, .3, 1) both; }
+.tile .face.jiggle { animation: ff-jiggle .4s ease both; }
+
+/* Solved group bars */
+.bar {
+  position: relative; min-height: var(--tile-h); border-radius: 12px; padding: 8px 46px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: var(--c); color: var(--bar-ink); will-change: transform;
+}
+.bar b { font-family: var(--font-display); font-weight: 800; font-size: 1rem; letter-spacing: .01em; line-height: 1.2; text-transform: uppercase; }
+.bar span { font-size: .92rem; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; opacity: .86; }
+.bar .tag {
+  position: absolute; top: 7px; left: 10px;
+  font-family: var(--font-round); font-weight: 800; font-size: .74rem; letter-spacing: .02em; opacity: .5; line-height: 1;
+}
+.bar.revealed { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .08); }
+@media (max-width: 420px) {
+  .bar { padding: 6px 30px; }
+  .bar b { font-size: .9rem; }
+  .bar span { font-size: .8rem; }
+  .bar .tag { left: 8px; top: 6px; font-size: .66rem; }
+}
+
+/* Mistakes as coins */
+.mistakes { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0 16px; color: var(--ink-2); font-size: .95rem; }
+.coins { display: flex; gap: 8px; }
+.mcoin {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #F7E3A0 0 22%, #DDAE3E 60%, #B88722 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 80, 10, .35);
+  transition: transform .45s var(--ease), opacity .3s ease;
+}
+.mcoin.lost { transform: scale(.2) rotate(-40deg); opacity: 0; }
+
+.controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#endControls { margin-top: 22px; }
+.controls .btn { min-width: 112px; }
+@media (max-width: 420px) { .controls { gap: 8px; } .controls .btn { min-width: 0; padding: 0 1.05em; } }
+
+/* Results sheet */
+.res { text-align: center; }
+.res h2 { margin: 6px 0 2px; }
+.res .caption { margin: 0 0 14px; }
+.egrid { display: grid; gap: 5px; justify-content: center; margin: 6px 0 4px; }
+.egrid div { display: flex; gap: 5px; }
+.egrid i { width: 30px; height: 30px; border-radius: 7px; background: var(--c); }
+.res-actions { display: grid; gap: 10px; margin-top: 8px; }
+.res-next { font-size: .9rem; color: var(--ink-2); margin: 4px 0 2px; }
+
+/* Help sheet */
+.help h2 { margin: 8px 0 10px; }
+.help .howto { margin-bottom: 16px; }
+.help-ex { display: grid; gap: 8px; margin: 10px 0 4px; }
+.help-ex .bar { min-height: 64px; padding: 6px 34px; }
+.help-ex .bar b { font-size: .86rem; }
+.help-ex .bar span { font-size: .78rem; }
+.help-ex .bar .tag { left: 9px; top: 6px; font-size: .64rem; }
+.help-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 2px; }
+.help-levels div { border-radius: 10px; padding: 8px 4px; text-align: center; background: var(--c); color: var(--bar-ink); font-size: .74rem; font-weight: 700; line-height: 1.2; }
+.help-levels b { display: block; font-family: var(--font-round); font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile .face.hop, .tile .face.jiggle { animation: none; }
+  .tile:active .face { transform: none; opacity: .8; }
+  .mcoin.lost { transform: none; }
+}
+@media (prefers-contrast: more) {
+  .tile .face { box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .bar { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); }
+}

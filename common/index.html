@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#BFD9F8">
+<meta name="description" content="Common Cents: name what everybody says. A daily survey game about earning money.">
+<title>Common Cents · Daily Earn Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='18' y='6' width='28' height='54' rx='4' fill='%231F3A63'/%3E%3Crect x='25' y='14' width='6' height='6' fill='%23FFD66B'/%3E%3Crect x='34' y='14' width='6' height='6' fill='%23FFD66B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/survey.css">
+</head>
+<body class="survey theme-common">
+<main class="app" id="app"></main>
+<script src="../assets/js/core.js"></script>
+<script src="../data/prompts.js"></script>
+<script>
+window.SURVEY = {
+  game: "common",
+  name: "Common Cents",
+  tagline: "Name what everybody says.",
+  hint: "▲ popular answers climb higher ▲",
+  howto: [
+    "7 prompts a round, 25 seconds each.",
+    "Guess what most people would say. The #1 answer gets you the corner office.",
+    "Answers that don’t fit bounce back, so keep trying until time runs out.",
+    "Daily is the same for everyone and you get one try. Unlimited deals fresh rounds from the whole prompt pool."
+  ]
+};
+</script>
+<script src="../assets/js/survey.js"></script>
+</body>
+</html>
