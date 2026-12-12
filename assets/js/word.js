@@ -276,12 +276,10 @@
       '<h3 class="sub-h">Guess distribution</h3><div class="dist">' + dist + "</div>" +
       '<div class="res-actions">' +
       (S.done ? '<button class="btn btn-primary btn-lg btn-block" data-act="share">Share result</button>' : "") +
-      (S.mode === "daily" ? '<p class="res-next">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>' : "") +
       (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited" : "Next word") + "</button>" : "") +
       '<a class="btn btn-ghost btn-block" href="../">All games</a>' +
       "</div></div>";
     var sh = DEG.sheet({ content: html, label: "Results" });
-    DEG.startCountdowns();
     sh.body.addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]"); if (!b) return;
       if (b.dataset.act === "share") DEG.share(shareText());
@@ -304,7 +302,7 @@
       '<div class="ex">' + exRow("WAGES", 0, "correct") + "<p><b>W</b> is in the word and in the right spot.</p></div>" +
       '<div class="ex">' + exRow("TAXES", 1, "present") + "<p><b>A</b> is in the word but in the wrong spot.</p></div>" +
       '<div class="ex">' + exRow("BONUS", 3, "absent") + "<p><b>U</b> is not in the word at all.</p></div>" +
-      '<p class="caption">Every answer is about earning, spending or saving, and you’ll see what it means when you finish. Daily is the same word for everyone; Unlimited deals from ' + WORDS.length + " words.</p></div>";
+      '<p class="caption">Every answer is about earning, spending or saving, and you’ll see what it means when you finish. Daily is the same word for everyone; Unlimited deals from ' + WORDS.length + " words.</p>" + DEG.sourcesHTML("w") + "</div>";
     DEG.sheet({ content: html, label: "How to play" });
   }
   function showSettings() {

@@ -135,10 +135,14 @@
     var h = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
     return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0") + ":" + String(se).padStart(2, "0");
   };
-  DEG.startCountdowns = function () {
-    function tick() { DEG.$$("[data-countdown]").forEach(function (n) { n.textContent = DEG.formatHMS(DEG.msToMidnight()); }); }
-    tick();
-    if (!DEG._cd) DEG._cd = setInterval(tick, 1000);
+  /* ---------- sources for the facts in the games ---------- */
+  var escHTML = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  DEG.sourcesHTML = function (game) {
+    var list = (window.DEG_SOURCES || []).filter(function (s) { return s[2].indexOf(game) >= 0; });
+    if (!list.length) return "";
+    return '<h3 class="sub-h">Sources</h3><ul class="sources">' + list.map(function (s) {
+      return '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + escHTML(s[0]) + "</a></li>";
+    }).join("") + "</ul>";
   };
 
   /* ---------- seeded randomness ---------- */
@@ -498,10 +502,10 @@
   /* Fit text inside a box by stepping the font size down */
   DEG.fitText = function (node, max, min) {
     var s = max; node.style.fontSize = s + "px";
-    while (s > min && (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1)) { s -= 1; node.style.fontSize = s + "px"; }
+    while (s > min && (node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight)) { s -= 1; node.style.fontSize = s + "px"; }
   };
 
   /* iOS: makes :active fire on touch so press feedback is instant */
   document.addEventListener("touchstart", function () {}, { passive: true });
-  document.addEventListener("DOMContentLoaded", function () { DEG.fillIcons(); DEG.wireSoundButtons(); DEG.wireTopbar(); DEG.startCountdowns(); });
+  document.addEventListener("DOMContentLoaded", function () { DEG.fillIcons(); DEG.wireSoundButtons(); DEG.wireTopbar(); });
 })();

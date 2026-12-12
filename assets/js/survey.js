@@ -543,8 +543,7 @@
           <a class="btn" href="../">All games</a>
         </div>
       </div>
-      ${daily ? `<p class="next-daily">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>` : ""}`;
-    DEG.startCountdowns();
+`;
     const big = $("#bigScore");
     const sp = new DEG.Spring({ value: 0, response: 0.9, damping: 1, restDelta: 0.3, onUpdate: (v) => (big.textContent = String(Math.round(v))) });
     sp.set(S.score);
@@ -614,14 +613,13 @@
     if (S.pendingMode === "daily") {
       const st = DEG.store.get(dailyKey(), null);
       const sameDay = st && st.ids && st.ids.join() === dailyIds().join();
-      if (sameDay && st.done) { startLabel.textContent = "See today’s results"; introMeta.innerHTML = `Done today · ${st.score} pts · next in <span class="countdown" data-countdown></span>`; }
+      if (sameDay && st.done) { startLabel.textContent = "See today’s results"; introMeta.textContent = `Done today · ${st.score} pts`; }
       else if (sameDay && st.results && st.results.length) { startLabel.textContent = "Resume daily"; introMeta.textContent = `Prompt ${Math.min(ROUND, st.results.length + 1)} of ${ROUND}`; }
       else { startLabel.textContent = "Start daily"; introMeta.textContent = `One try · ${SECONDS} seconds a prompt`; }
     } else {
       startLabel.textContent = "Start Unlimited";
       introMeta.textContent = "";
     }
-    DEG.startCountdowns();
   }
   startBtn.addEventListener("click", () => start(S.pendingMode));
   refreshIntro();

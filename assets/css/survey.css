@@ -188,8 +188,6 @@ body.survey { overflow: hidden; overscroll-behavior: none; }
 .result-list .pts.zero { color: var(--ink-3); }
 .done-actions { display: grid; gap: 10px; }
 .done-actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.next-daily { margin: 0; text-align: center; color: var(--ink-2); font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
-.next-daily b, .next-daily .countdown { color: var(--ink); }
 
 @media (max-width: 400px) {
   .pips { gap: 3px; }

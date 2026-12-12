@@ -285,12 +285,10 @@
       '<div class="stat-row"><div><b class="num">' + s.played + '</b><span>Played</span></div><div><b class="num">' + pct + '</b><span>Win %</span></div><div><b class="num">' + s.streak + '</b><span>Daily streak</span></div><div><b class="num">' + s.perfect + "</b><span>Perfect</span></div></div>" +
       '<div class="res-actions">' +
       (S.done ? '<button class="btn btn-primary btn-lg btn-block" data-act="share">Share result</button>' : "") +
-      (S.mode === "daily" ? '<p class="res-next">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>' : "") +
       (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited" : "Next puzzle") + "</button>" : "") +
       '<a class="btn btn-ghost btn-block" href="../">All games</a>' +
       "</div></div>";
     var sh = DEG.sheet({ content: html, label: "Results" });
-    DEG.startCountdowns();
     sh.body.addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]"); if (!b) return;
       if (b.dataset.act === "share") DEG.share(shareText());
@@ -315,7 +313,7 @@
       "</ul>" +
       '<h3 class="sub-h">Examples</h3><div class="help-ex">' + bars + "</div>" +
       '<div class="help-levels">' + lv + "</div>" +
-      '<p class="caption">Groups run from $ (straightforward) to $$$$ (sneaky). Daily is the same puzzle for everyone; Unlimited deals from all ' + PUZ.length + " puzzles.</p></div>";
+      '<p class="caption">Groups run from $ (straightforward) to $$$$ (sneaky). Daily is the same puzzle for everyone; Unlimited deals from all ' + PUZ.length + " puzzles.</p>" + DEG.sourcesHTML("g") + "</div>";
     DEG.sheet({ content: html, label: "How to play" });
   }
   $("#helpBtn").addEventListener("click", showHelp);
