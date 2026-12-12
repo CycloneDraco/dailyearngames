@@ -1,4 +1,4 @@
-/* Daily Earn Games: shared core (springs, sheets, toasts, sound, storage, daily seeding) */
+/* Where did my $20 go?: shared core (springs, sheets, toasts, sound, storage, daily seeding) */
 (function () {
   "use strict";
   var DEG = (window.DEG = window.DEG || {});
@@ -11,6 +11,102 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   };
   DEG.clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+
+  /* ---------- pixel art: icons, coins, little scenes (all crisp SVG rects) ---------- */
+  // rects: [[x, y, w, h, color], ...] on a w×h grid
+  DEG.pxSVG = function (gw, gh, rects, px, cls) {
+    var body = rects.map(function (r) { return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="' + r[4] + '"/>'; }).join("");
+    return '<svg' + (cls ? ' class="' + cls + '"' : "") + ' viewBox="0 0 ' + gw + " " + gh + '" width="' + px + '" height="' + Math.round((px * gh) / gw) + '" shape-rendering="crispEdges" aria-hidden="true">' + body + "</svg>";
+  };
+  // Grid strings → horizontal runs of currentColor
+  function gridRects(rows) {
+    var out = [];
+    rows.forEach(function (row, y) {
+      var x = 0;
+      while (x < row.length) {
+        if (row[x] !== "#") { x++; continue; }
+        var s = x; while (x < row.length && row[x] === "#") x++;
+        out.push([s, y, x - s, 1, "currentColor"]);
+      }
+    });
+    return out;
+  }
+  var ICONS = {
+    back: ["............", "......##....", ".....##.....", "....##......", "...##.......", "..##........", "..##........", "...##.......", "....##......", ".....##.....", "......##....", "............"],
+    close: ["............", ".##......##.", ".###....###.", "..###..###..", "...######...", "....####....", "....####....", "...######...", "..###..###..", ".###....###.", ".##......##.", "............"],
+    soundOn: ["............", "....#.......", "...##...#...", "..###....#..", "#####..#..#.", "#####...#.#.", "#####...#.#.", "#####..#..#.", "..###....#..", "...##...#...", "....#.......", "............"],
+    soundOff: ["............", "....#.......", "...##.......", "..###.......", "#####.#...#.", "#####..#.#..", "#####...#...", "#####..#.#..", "..###.#...#.", "...##.......", "....#.......", "............"],
+    help: ["............", "...######...", "..##....##..", "..##....##..", "........##..", "......###...", ".....##.....", ".....##.....", "............", ".....##.....", ".....##.....", "............"],
+    stats: ["............", ".........##.", ".........##.", ".........##.", ".....##..##.", ".....##..##.", ".....##..##.", ".##..##..##.", ".##..##..##.", ".##..##..##.", "############", "............"],
+    settings: ["............", "............", "........##..", "############", "........##..", "............", "............", "...##.......", "############", "...##.......", "............", "............"],
+    infinity: ["............", "............", "............", ".###....###.", "#...#..#...#", "#....##....#", "#....##....#", "#...#..#...#", ".###....###.", "............", "............", "............"],
+    play: ["............", "....#.......", "....##......", "....###.....", "....####....", "....#####...", "....#####...", "....####....", "....###.....", "....##......", "....#.......", "............"],
+    up: ["............", ".....##.....", "....####....", "...######...", "..########..", ".....##.....", ".....##.....", ".....##.....", ".....##.....", ".....##.....", "............", "............"],
+    del: ["............", "............", "...#########", "..##.......#", ".##..#...#.#", "##....#.#..#", "##.....#...#", "##....#.#..#", ".##..#...#.#", "..##.......#", "...#########", "............"],
+    clock: ["............", "...######...", "..#......#..", ".#...##...#.", ".#...##...#.", ".#...####.#.", ".#........#.", ".#........#.", "..#......#..", "...######...", "............", "............"],
+    skip: ["............", "............", ".#....#.....", ".##...##....", ".###..###...", ".####.####..", ".####.####..", ".###..###...", ".##...##....", ".#....#.....", "............", "............"]
+  };
+  DEG.icon = function (name, px) { return DEG.pxSVG(12, 12, gridRects(ICONS[name] || ICONS.help), px || 24, "pxi"); };
+  DEG.fillIcons = function (root) {
+    DEG.$$("[data-icon]", root).forEach(function (n) { if (!n.firstElementChild) n.insertAdjacentHTML("afterbegin", DEG.icon(n.dataset.icon, +n.dataset.size || 24)); });
+  };
+
+  // Canadian coins on a 16×16 grid: raised rim, engraved ring, top-left shine
+  var COINPAL = {
+    penny: { r: 6.1, face: "#C8723F", rim: "#6E3318", edge: "#9C5028", hi: "#F3AE7C" },
+    nickel: { r: 6.7, face: "#B7C0CA", rim: "#545C67", edge: "#868F9A", hi: "#F1F4F7" },
+    dime: { r: 5.3, face: "#C4CCD5", rim: "#59616C", edge: "#8C95A0", hi: "#F6F8FA" },
+    quarter: { r: 7.2, face: "#BAC2CB", rim: "#545C67", edge: "#868F9A", hi: "#F1F4F7" },
+    loonie: { r: 7.6, face: "#E4B33C", rim: "#6F4B0E", edge: "#B5841F", hi: "#FFE68E" },
+    toonie: { r: 7.6, face: "#C0C8D1", rim: "#545C67", edge: "#868F9A", hi: "#F1F4F7", core: "#E4B33C", coreEdge: "#B5841F", coreHi: "#FFE68E" }
+  };
+  DEG.coinSVG = function (key, px) {
+    var c = COINPAL[key] || COINPAL.penny, rects = [];
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        var dx = x + 0.5 - 8, dy = y + 0.5 - 8, d = Math.sqrt(dx * dx + dy * dy), col = null;
+        if (d > c.r) continue;
+        var tl = dx + dy < -1.2;
+        if (d > c.r - 1.05) col = tl ? c.edge : c.rim;
+        else if (c.core && d < 4.4) {
+          col = d > 3.4 ? (tl ? c.coreHi : c.coreEdge) : c.core;
+          if (d <= 3.4 && dx + dy < -2.6) col = c.coreHi;
+        } else if (Math.abs(d - (c.r - 2.1)) < 0.5) col = tl ? c.hi : c.edge;
+        else col = c.face;
+        if (!c.core && d < c.r - 2.6 && dx + dy < -c.r * 0.55 && d > c.r * 0.3) col = c.hi;
+        rects.push([x, y, 1, 1, col]);
+      }
+    }
+    // merge runs of the same colour on each row
+    var merged = [];
+    rects.forEach(function (r) {
+      var last = merged[merged.length - 1];
+      if (last && last[1] === r[1] && last[0] + last[2] === r[0] && last[4] === r[4]) last[2]++;
+      else merged.push(r.slice());
+    });
+    return DEG.pxSVG(16, 16, merged, px || 32, "pxcoin");
+  };
+
+  // Tiny golden-hour windows used as game icons
+  var SKYBANDS = [[0, 5, "#53306F"], [5, 4, "#94457D"], [9, 3, "#D8667A"], [12, 4, "#F7A067"]];
+  function skyRects() { return SKYBANDS.map(function (b) { return [0, b[0], 16, b[1], b[2]]; }); }
+  DEG.gameArt = function (game, px) {
+    var r = skyRects();
+    if (game === "rare") {
+      return '<span class="art-stack">' + DEG.pxSVG(16, 16, r, px) + DEG.coinSVG("toonie", px) + "</span>";
+    }
+    if (game === "groups") {
+      [[1, 1, "#7EDC8E", "#3E9A5C"], [9, 1, "#79B8F0", "#3D78B8"], [1, 9, "#F59A5B", "#B35E2A"], [9, 9, "#F6C453", "#B8841A"]].forEach(function (b) {
+        r.push([b[0], b[1], 6, 6, b[2]], [b[0], b[1] + 5, 6, 1, b[3]], [b[0], b[1], 6, 1, "rgba(255,255,255,.35)"]);
+      });
+      return DEG.pxSVG(16, 16, r, px);
+    }
+    // Earndle: a pixel five-dollar bill
+    r.push([1, 4, 14, 9, "#1F3E73"], [1, 4, 14, 1, "#3E7FC9"], [2, 5, 12, 7, "#4A8FD9"], [3, 6, 10, 5, "#7DB6EE"],
+      [4, 7, 3, 1, "#1F3E73"], [4, 8, 1, 1, "#1F3E73"], [4, 9, 3, 1, "#1F3E73"], [6, 10, 1, 1, "#1F3E73"], [4, 11, 3, 1, "#1F3E73"],
+      [9, 7, 3, 3, "#4A8FD9"], [10, 8, 1, 1, "#DCEBFA"], [12, 11, 1, 1, "#F6C453"]);
+    return DEG.pxSVG(16, 16, r, px);
+  };
 
   /* ---------- storage ---------- */
   DEG.store = {
@@ -196,7 +292,7 @@
     var sheet = DEG.el(
       '<div class="sheet" role="dialog" aria-modal="true" tabindex="-1">' +
         '<div class="sheet-grabber" aria-hidden="true"></div>' +
-        '<button class="icon-btn sheet-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<button class="icon-btn sheet-close" aria-label="Close">' + DEG.icon("close", 20) + '</button>' +
         '<div class="sheet-body"></div>' +
       "</div>"
     );
@@ -292,6 +388,10 @@
     });
     root.setAttribute("role", "tablist");
     select(value, false);
+    // Re-measure once icons and web fonts have settled so the thumb fits its label
+    var remeasure = function () { var s = btns.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0]; if (s) place(s, false); };
+    requestAnimationFrame(remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
     window.addEventListener("resize", function () { var s = btns.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0]; if (s) place(s, false); });
     return { select: select };
   };
@@ -344,11 +444,11 @@
   };
 
   /* Sound toggle buttons */
-  var ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
-  var ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+  var ICON_ON = function () { return DEG.icon("soundOn", 22); };
+  var ICON_OFF = function () { return DEG.icon("soundOff", 22); };
   DEG.wireSoundButtons = function () {
     DEG.$$("[data-sound-toggle]").forEach(function (b) {
-      function paint() { b.innerHTML = DEG.sound.muted ? ICON_OFF : ICON_ON; b.setAttribute("aria-label", DEG.sound.muted ? "Turn sound on" : "Turn sound off"); }
+      function paint() { b.innerHTML = DEG.sound.muted ? ICON_OFF() : ICON_ON(); b.setAttribute("aria-label", DEG.sound.muted ? "Turn sound on" : "Turn sound off"); }
       paint();
       b.addEventListener("click", function () { DEG.sound.toggle(); });
       document.addEventListener("deg:sound", paint);
@@ -371,7 +471,7 @@
   };
   DEG.siteUrl = function (path) {
     var base = location.href.split(/[?#]/)[0].replace(/(index\.html)?$/, "");
-    if (path === "hub") base = base.replace(/(rare|common|groups|word)\/$/, "");
+    if (path === "hub") base = base.replace(/(rare|groups|word)\/$/, "");
     return base;
   };
 
@@ -403,5 +503,5 @@
 
   /* iOS: makes :active fire on touch so press feedback is instant */
   document.addEventListener("touchstart", function () {}, { passive: true });
-  document.addEventListener("DOMContentLoaded", function () { DEG.wireSoundButtons(); DEG.wireTopbar(); DEG.startCountdowns(); });
+  document.addEventListener("DOMContentLoaded", function () { DEG.fillIcons(); DEG.wireSoundButtons(); DEG.wireTopbar(); DEG.startCountdowns(); });
 })();

@@ -1,10 +1,10 @@
-/* Rare Coin + Common Cents: shared survey engine */
+/* Earnillion survey engine (also has a "most popular answer wins" mode, currently unused) */
 (function () {
   "use strict";
   const DEG = window.DEG, $ = DEG.$, esc = DEG.esc;
   const CFG = window.SURVEY, RARE = CFG.game === "rare";
   const PROMPTS = window.DEG_PROMPTS;
-  const ROUND = 7, SECONDS = 25, RING = 2 * Math.PI * 20;
+  const ROUND = 7, SECONDS = 25;
   const byId = {}; PROMPTS.forEach((p) => (byId[p.id] = p));
 
   /* ---------------- tiers ---------------- */
@@ -17,12 +17,12 @@
     { key: "toonie", max: 101, name: "TOONIE", pts: 100, label: "$2", line: "Mint condition. Almost nobody gets that." }
   ];
   const COMMON_TIERS = [
-    { key: "ceo", maxRank: 1, name: "CEO", floor: 6, pts: 100, color: "#D99A21", short: "CEO", rankText: "#1", line: "The #1 answer. Corner office!" },
-    { key: "vp", maxRank: 4, name: "VP", floor: 5, pts: 60, color: "#1F4FA8", short: "VP", rankText: "#2–4", line: "A top-four answer. Big title." },
-    { key: "manager", maxRank: 9, name: "MANAGER", floor: 4, pts: 35, color: "#2F6FDE", short: "MGR", rankText: "#5–9", line: "Solidly popular." },
-    { key: "supervisor", maxRank: 15, name: "SUPERVISOR", floor: 3, pts: 18, color: "#4E8BD9", short: "SUP", rankText: "#10–15", line: "On the board, middle of the pack." },
-    { key: "associate", maxRank: 22, name: "ASSOCIATE", floor: 2, pts: 8, color: "#7397C4", short: "ASC", rankText: "#16–22", line: "A bit niche for this game." },
-    { key: "intern", maxRank: 9999, name: "INTERN", floor: 1, pts: 3, color: "#93A1B3", short: "INT", rankText: "#23+", line: "Correct, but hardly anyone says that." }
+    { key: "ceo", maxRank: 1, name: "CEO", floor: 6, pts: 100, color: "#F6C453", short: "CEO", rankText: "#1", line: "The #1 answer. Corner office!" },
+    { key: "vp", maxRank: 4, name: "VP", floor: 5, pts: 60, color: "#F59A5B", short: "VP", rankText: "#2–4", line: "A top-four answer. Big title." },
+    { key: "manager", maxRank: 9, name: "MANAGER", floor: 4, pts: 35, color: "#5EE08C", short: "MGR", rankText: "#5–9", line: "Solidly popular." },
+    { key: "supervisor", maxRank: 15, name: "SUPERVISOR", floor: 3, pts: 18, color: "#79B8F0", short: "SUP", rankText: "#10–15", line: "On the board, middle of the pack." },
+    { key: "associate", maxRank: 22, name: "ASSOCIATE", floor: 2, pts: 8, color: "#A58DE0", short: "ASC", rankText: "#16–22", line: "A bit niche for this game." },
+    { key: "intern", maxRank: 9999, name: "INTERN", floor: 1, pts: 3, color: "#8A7CB0", short: "INT", rankText: "#23+", line: "Correct, but hardly anyone says that." }
   ];
   const TITLES = RARE
     ? [[600, "The Mint"], [450, "Bank Vault"], [300, "Savings Account"], [150, "Coin Jar"], [0, "Piggy Bank"]]
@@ -38,41 +38,20 @@
   }
 
   /* ---------------- graphics ---------------- */
-  const COIN = {
-    penny: { fill: "#B8693D", rim: "#8A4523", hi: "#E09A6A", ink: "#FFE9DA", size: 0.8 },
-    nickel: { fill: "#BCC3CA", rim: "#868E97", hi: "#E6EAEE", ink: "#2A3037", size: 0.84 },
-    dime: { fill: "#D3D9DF", rim: "#9AA2AB", hi: "#F3F5F7", ink: "#2A3037", size: 0.74 },
-    quarter: { fill: "#C3CAD1", rim: "#8A929B", hi: "#E7EBEF", ink: "#2A3037", size: 0.9 },
-    loonie: { fill: "#D8B14A", rim: "#9F7D24", hi: "#F4D982", ink: "#3A2904", size: 0.96 },
-    toonie: { fill: "#D8B14A", ring: "#C9CFD5", rim: "#8A929B", hi: "#F4D982", ink: "#3A2904", size: 1 }
-  };
-  function coinSVG(key, px) {
-    const c = COIN[key], t = tierByKey(key) || RARE_TIERS[0], s = px * c.size;
-    const face = c.ring
-      ? `<circle cx="50" cy="50" r="44" fill="${c.ring}"/><circle cx="50" cy="50" r="29" fill="${c.fill}"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`
-      : `<circle cx="50" cy="50" r="44" fill="${c.fill}"/><circle cx="50" cy="50" r="36" fill="none" stroke="${c.hi}" stroke-opacity=".7" stroke-width="3"/>`;
-    return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(${(s / px).toFixed(3)}) translate(-50 -50)"><circle cx="50" cy="52" r="48" fill="${c.rim}"/>${face}<text x="50" y="${t.label.length > 2 ? 60 : 61}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" font-weight="850" font-size="${t.label.length > 2 ? 26 : 30}" fill="${c.ink}">${t.label}</text></g></svg>`;
-  }
-  function coinFlat(key, w) {
-    const c = COIN[key];
-    const inner = c.ring
-      ? `<ellipse cx="50" cy="20" rx="48" ry="19" fill="${c.ring}"/><ellipse cx="50" cy="20" rx="30" ry="11.5" fill="${c.fill}"/>`
-      : `<ellipse cx="50" cy="20" rx="48" ry="19" fill="${c.fill}"/><ellipse cx="50" cy="20" rx="37" ry="13.5" fill="none" stroke="${c.hi}" stroke-opacity=".65" stroke-width="3"/>`;
-    return `<svg width="${w}" height="${(w * 0.45).toFixed(1)}" viewBox="0 0 100 45" aria-hidden="true"><ellipse cx="50" cy="25" rx="48" ry="19" fill="${c.rim}"/>${inner}</svg>`;
-  }
+  // Pip / accent colour per coin, and the lighter ink used for its name
+  const COIN_COLOR = { penny: "#C8723F", nickel: "#B7C0CA", dime: "#C4CCD5", quarter: "#BAC2CB", loonie: "#E4B33C", toonie: "#E4B33C" };
+  const COIN_INK = { penny: "#F3AE7C", nickel: "#EEF2F6", dime: "#EEF2F6", quarter: "#EEF2F6", loonie: "#FFE38A", toonie: "#FFE38A" };
+  const coinSVG = (key, px) => DEG.coinSVG(key, px);
   function floorBadge(t, px) {
-    return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="26" fill="${t.color}"/><text x="50" y="40" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="#fff" fill-opacity=".8">FLOOR</text><text x="50" y="80" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" font-weight="850" font-size="44" fill="#fff">${t.floor}</text></svg>`;
+    return `<span class="fbadge" style="--fc:${t.color};--s:${px}px" aria-hidden="true"><small>FL</small><b>${t.floor}</b></span>`;
   }
   function noneBadge(px, kind) {
-    const ink = "currentColor";
-    return kind === "pass"
-      ? `<svg width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="5" stroke-dasharray="6 8"/><path d="M38 50h24M54 40l10 10-10 10" stroke="${ink}" stroke-opacity=".7" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-      : `<svg width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="6"/><path d="M50 32v20l12 8" stroke="${ink}" stroke-opacity=".8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 8h20" stroke="${ink}" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/></svg>`;
+    return `<span class="nbadge" style="--s:${px}px" aria-hidden="true">${DEG.icon(kind === "pass" ? "skip" : "clock", Math.round(px * 0.5))}</span>`;
   }
   const badgeFor = (r, px) => (r.tier ? (RARE ? coinSVG(r.tier, px) : floorBadge(tierByKey(r.tier), px)) : noneBadge(px, r.kind));
-  const EMBLEM = RARE
-    ? `<svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="63" r="50" fill="#8A929B"/><circle cx="60" cy="60" r="48" fill="#C9CFD5"/><circle cx="60" cy="60" r="32" fill="#D8B14A"/><circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5"/><path d="M60 44l4.6 9.6 10.4 1.2-7.7 7.1 2.1 10.4L60 67.2l-9.4 5.1 2.1-10.4-7.7-7.1 10.4-1.2z" fill="#FFF3CF"/><path d="M102 14l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#F4D982"/><path d="M16 92l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#F4D982" opacity=".8"/></svg>`
-    : `<svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><rect x="10" y="62" width="22" height="54" rx="3" fill="#A6BFE0"/><rect x="88" y="50" width="24" height="66" rx="3" fill="#A6BFE0"/><rect x="38" y="18" width="44" height="98" rx="5" fill="#1F3A63"/><path d="M60 4v14" stroke="#1F3A63" stroke-width="3"/><g fill="#FFD66B">${[0, 1, 2, 3, 4, 5].map((r) => `<rect x="46" y="${26 + r * 14}" width="10" height="8" rx="1.5" opacity="${r === 0 ? 1 : 0.45}"/><rect x="64" y="${26 + r * 14}" width="10" height="8" rx="1.5" opacity="${r === 0 ? 1 : r % 2 ? 0.8 : 0.45}"/>`).join("")}</g></svg>`;
+  const tierColor = (k) => (RARE ? COIN_COLOR[k] : tierByKey(k).color);
+  // Roof: a parapet, a water tank and an antenna
+  const ROOF = [[1, 3, 24, 2, "#0D0819"], [2, 2, 22, 1, "#3A2E60"], [17, 0, 5, 2, "#2A1E48"], [17, 0, 5, 1, "#3A2E60"], [5, 0, 1, 2, "#0D0819"]];
 
   /* ---------------- answer matching ---------------- */
   function norm(s) {
@@ -144,43 +123,54 @@
   /* ---------------- build DOM ---------------- */
   const app = $("#app");
   const SOUND_BTN = '<button class="icon-btn" data-sound-toggle></button>';
-  const BACK = '<a class="back-link" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Games</a>';
+  const BACK = `<a class="back-link" href="../">${DEG.icon("back", 18)}Games</a>`;
   const legend = RARE
-    ? RARE_TIERS.map((t) => `<div>${coinSVG(t.key, 30)}<span><b>${t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.pts} pts</span></div>`).join("")
-    : COMMON_TIERS.map((t) => `<div>${floorBadge(t, 30)}<span><b>${t.name === "CEO" || t.name === "VP" ? t.name : t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.rankText} · ${t.pts}</span></div>`).join("");
+    ? RARE_TIERS.map((t) => `<div>${coinSVG(t.key, 32)}<span><b>${t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.pts} pts</span></div>`).join("")
+    : COMMON_TIERS.map((t) => `<div>${floorBadge(t, 32)}<span><b>${t.name === "CEO" || t.name === "VP" ? t.name : t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.rankText} · ${t.pts}</span></div>`).join("");
+  const CTA_ICON = RARE ? coinSVG("loonie", 28) : DEG.icon("up", 22);
 
   app.innerHTML = `
   <section class="screen intro" id="intro">
     <div class="s-top">${BACK}${SOUND_BTN}</div>
-    <div class="intro-scroll"><div class="intro-inner">
-      <div class="emblem" id="emblem">${EMBLEM}</div>
-      <h1 class="display">${esc(CFG.name)}</h1>
-      <p class="tagline">${esc(CFG.tagline)}</p>
-      <div class="seg" id="modeSeg"><span class="seg-thumb"></span><button data-value="daily">Daily</button><button data-value="unlimited">Unlimited ∞</button></div>
-      <button class="btn btn-accent btn-lg btn-start" id="startBtn">Start</button>
-      <div class="intro-meta" id="introMeta"></div>
-      <div class="intro-card">
-        <div class="eyebrow">How to play</div>
-        <ul class="howto">${CFG.howto.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
-        <div class="legend">${legend}</div>
+    <div class="intro-scroll">
+      <div class="intro-sky">
+        <h1 class="sign intro-title">${esc(CFG.name)}</h1>
+        <p class="intro-tag outlined">${esc(CFG.tagline)}</p>
+        <p class="intro-hint outlined">${esc(CFG.hint)}</p>
       </div>
-    </div></div>
+      <div class="intro-ground">
+        <div class="seg" id="modeSeg"><span class="seg-thumb"></span><button data-value="daily">Daily</button><button data-value="unlimited">Unlimited <span data-icon="infinity" data-size="16"></span></button></div>
+        <button class="btn btn-hero btn-start" id="startBtn">${CTA_ICON}<span id="startLabel">Start</span></button>
+        <p class="intro-meta" id="introMeta"></p>
+        <details class="howto-box">
+          <summary>${DEG.icon("play", 16)}How to play</summary>
+          <ul class="howto">${CFG.howto.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+          <div class="legend">${legend}</div>
+        </details>
+      </div>
+    </div>
   </section>
   <section class="screen play" id="play" hidden>
-    <div class="scene" id="scene"></div>
     <div class="hud">
-      <button class="icon-btn" id="quitBtn" aria-label="Leave round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="hud-score"><span class="eyebrow">Score</span><b class="num" id="score">0</b></div>
+      <button class="icon-btn" id="quitBtn" aria-label="Leave round">${DEG.icon("close", 20)}</button>
+      <div class="hud-score"><b class="num" id="score">0</b><span>pts</span></div>
       <div class="pips" id="pips" aria-hidden="true"></div>
       ${SOUND_BTN}
+    </div>
+    <div class="upper-sky" id="upperSky" aria-hidden="true"><canvas id="upperCanvas"></canvas><div class="space-edge" id="spaceEdge"><span>Edge of space</span></div></div>
+    <div class="build" id="build" aria-hidden="true">
+      <div class="build-top"><div class="build-pop" id="buildPop"></div><div class="build-roof" id="buildRoof"></div></div>
+      <div class="build-clip" id="buildClip"><canvas id="buildCanvas"></canvas></div>
     </div>
     <div class="stage" id="stage"></div>
     <form class="answer-bar away" id="bar" autocomplete="off">
       <div class="answer-inner">
-        <div class="timer" id="timer" role="timer" aria-label="Seconds left"><svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20"/><circle class="prog" id="ring" cx="24" cy="24" r="20" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg><span class="num" id="secs">${SECONDS}</span></div>
-        <input class="answer-input" id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type one answer…" aria-label="Your answer">
-        <button class="btn btn-accent" type="submit" id="goBtn">Go</button>
-        <button class="btn btn-ghost" type="button" id="passBtn">Pass</button>
+        <div class="timebar" id="timer" role="timer" aria-label="Seconds left"><span class="secs num" id="secs">${SECONDS}</span><span class="cells" id="cells">${"<i></i>".repeat(SECONDS)}</span></div>
+        <div class="answer-row">
+          <input class="answer-input" id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type one answer" aria-label="Your answer">
+          <button class="btn btn-primary" type="submit" id="goBtn">Go</button>
+          <button class="btn btn-ghost" type="button" id="passBtn">Pass</button>
+        </div>
       </div>
     </form>
   </section>
@@ -189,56 +179,154 @@
     <div class="done-scroll"><div class="done-inner" id="doneInner"></div></div>
   </section>`;
 
+  DEG.fillIcons(app);
   const intro = $("#intro"), play = $("#play"), done = $("#done"), stage = $("#stage"), bar = $("#bar"), input = $("#answer");
   const scene = $("#scene"), pipsEl = $("#pips"), scoreEl = $("#score");
 
-  /* ---------------- scene ---------------- */
-  function buildScene() {
-    if (RARE) {
-      scene.innerHTML = `<div class="vault-glow"></div>
-        <div class="meter" id="meter">${RARE_TIERS.slice().reverse().map((t) => `<div class="meter-row" data-tier="${t.key}">${coinSVG(t.key, 28)}<span>${t.label}</span></div>`).join("")}
-        <svg class="meter-marker" id="marker" viewBox="0 0 12 16"><path d="M1 1l10 7-10 7z" fill="#E5B53F"/></svg></div>
-        <div class="jar" id="jar"></div>`;
-    } else {
-      scene.innerHTML = `<div class="sun"></div><div class="skyline"></div>
-        <div class="tower" id="tower"><div class="car" id="car"></div>${COMMON_TIERS.map((t) => `<div class="floor" data-tier="${t.key}"><span>${t.short}</span></div>`).join("")}</div>`;
+  /* ---------------- scene: your tower grows with every answer ---------------- */
+  // Floors per coin, each coin double the one below it. Seven toonies reach the edge of space.
+  const FLOORS = { penny: 1, nickel: 3, dime: 6, quarter: 12, loonie: 24, toonie: 48 };
+  const MAX_FLOORS = ROUND * FLOORS.toonie;
+  const MAT = {
+    penny: { face: "#9A5530", trim: "#D98A52", lit: "#FFD9A8", off: "#6B3A22" },
+    nickel: { face: "#6F7886", trim: "#AEB6C1", lit: "#F4F8FF", off: "#4C5361" },
+    dime: { face: "#7E8896", trim: "#C4CCD5", lit: "#F4F8FF", off: "#565E6C" },
+    quarter: { face: "#8F99A7", trim: "#D6DCE3", lit: "#FFFFFF", off: "#5F6876" },
+    loonie: { face: "#B9831B", trim: "#F6C453", lit: "#FFF4DC", off: "#7A520E" },
+    toonie: { face: "#B9831B", trim: "#F6C453", lit: "#FFF4DC", off: "#7A520E", side: "#AEB6C1" }
+  };
+  const BW = 26, LOBBY = 7, FU = 4, ROOF_U = 5; // tower width, lobby, floor and roof heights, in city pixels
+  const B = { floors: [], shown: 0, px: 3, street: 0, top: 0 };
+  const build = $("#build"), clip = $("#buildClip"), bcv = $("#buildCanvas"), popEl = $("#buildPop");
+  const upper = $("#upperSky"), ucv = $("#upperCanvas"), edge = $("#spaceEdge");
+  const floorsOf = (results) => results.flatMap((r, i) => (r.tier ? Array.from({ length: FLOORS[r.tier] || 0 }, () => ({ t: r.tier, s: i })) : []));
+  const level = (k) => (LOBBY + k * FU) * B.px;
+  // Camera: once the roof would rise past the HUD, the city slides down to keep the roof in view
+  const camFor = (k) => Math.max(0, level(k) + ROOF_U * B.px - (B.street - B.top));
+
+  // Match the city canvas: same pixel size and the same street line (data-horizon)
+  function layoutTower() {
+    const r = app.getBoundingClientRect();
+    const px = r.width < 640 ? 3 : 4;
+    B.px = px;
+    B.street = Math.round(Math.ceil(r.height / px) * (+app.dataset.horizon || 0.6)) * px;
+    B.top = $(".hud").getBoundingClientRect().bottom - r.top + 48; // room for the "+N floors" sign
+    build.style.setProperty("--street", B.street + "px");
+    build.style.width = BW * px + "px";
+    $("#buildRoof").innerHTML = DEG.pxSVG(26, 5, ROOF, BW * px);
+    play.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    drawTower();
+    drawUpperSky(r.width, r.height);
+  }
+  function drawTower() {
+    const n = B.floors.length, H = LOBBY + n * FU;
+    bcv.width = BW; bcv.height = H;
+    bcv.style.width = BW * B.px + "px"; bcv.style.height = H * B.px + "px";
+    const c = bcv.getContext("2d");
+    const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    for (let i = 0; i < n; i++) {
+      const f = B.floors[i], m = MAT[f.t], y = H - LOBBY - (i + 1) * FU;
+      rect(0, y, BW, FU, m.face);
+      if (m.side) { rect(1, y, 3, FU, m.side); rect(BW - 4, y, 3, FU, m.side); }
+      rect(1, y + FU - 1, BW - 2, 1, m.off);
+      for (let k = 0; k < 6; k++) rect(5 + k * 3, y + 1, 2, 2, DEG.hash(i + "w" + k) % 100 < 72 ? m.lit : m.off);
+      // A bright cornice caps each answer's block of floors
+      if (i === n - 1 || B.floors[i + 1].s !== f.s) rect(0, y, BW, 1, m.trim);
     }
-    S.pile = 0;
-    S.markerSpring = null;
+    const y0 = H - LOBBY;
+    rect(0, y0, BW, LOBBY, "#2A1E48");
+    rect(0, y0, BW, 1, "#F6C453"); rect(0, y0 + 1, BW, 1, "#B8741A");
+    rect(3, y0 + 3, 5, 2, "#FFD36B"); rect(18, y0 + 3, 5, 2, "#FFD36B");
+    rect(10, y0 + 2, 6, 5, "#0D0819"); rect(11, y0 + 3, 2, 4, "#FFE7A3"); rect(13, y0 + 3, 2, 4, "#FFE7A3");
+    rect(0, 0, 1, H, "#0D0819"); rect(BW - 1, 0, 1, H, "#0D0819");
   }
-  function sceneHit(tierKey, instant) {
-    DEG.$$(".meter-row, .floor", scene).forEach((n) => n.classList.toggle("hit", n.dataset.tier === tierKey));
-    if (RARE) {
-      const row = $(`.meter-row[data-tier="${tierKey}"]`, scene), marker = $("#marker");
-      if (!row || !marker) return;
-      const y = row.offsetTop + row.offsetHeight / 2 - 8;
-      if (!S.markerSpring) S.markerSpring = new DEG.Spring({ value: 0, response: 0.5, damping: 0.78, restDelta: 0.3, onUpdate: (v) => (marker.style.transform = `translateY(${v}px)`) });
-      marker.classList.add("on");
-      if (instant) S.markerSpring.jump(y); else S.markerSpring.set(y, { velocity: 600 });
-    } else {
-      const fl = $(`.floor[data-tier="${tierKey}"]`, scene), car = $("#car");
-      if (!fl || !car) return;
-      car.style.height = fl.offsetHeight + "px";
-      if (!S.markerSpring) S.markerSpring = new DEG.Spring({ value: $(".floor:last-child", scene).offsetTop, response: 0.7, damping: 1, restDelta: 0.3, onUpdate: (v) => (car.style.transform = `translateY(${v}px)`) });
-      car.classList.add("on");
-      if (instant) S.markerSpring.jump(fl.offsetTop); else S.markerSpring.set(fl.offsetTop);
+
+  // The sky above the city: dithered bands darkening to black, stars thickening with height
+  const SPACE = ["#2B2357", "#241D4C", "#1D1841", "#171335", "#110E2A", "#0B0920", "#070616", "#04030D"].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  let upperKey = "";
+  function drawUpperSky(width, height) {
+    const px = B.px, W = Math.ceil(width / px), H = Math.ceil((camFor(MAX_FLOORS) + height * 0.7) / px);
+    upper.style.height = H * px + "px";
+    edge.style.bottom = level(MAX_FLOORS) + ROOF_U * px - B.street + "px";
+    const key = W + "x" + H + "@" + px;
+    if (key === upperKey) return;
+    upperKey = key;
+    ucv.width = W; ucv.height = H;
+    ucv.style.width = W * px + "px"; ucv.style.height = H * px + "px";
+    const c = ucv.getContext("2d"), img = c.createImageData(W, H), d = img.data, last = SPACE.length - 1;
+    for (let y = 0; y < H; y++) {
+      const f = (1 - y / H) * last, i0 = Math.floor(f), fr = f - i0;
+      for (let x = 0; x < W; x++) {
+        const col = SPACE[Math.min(last, i0 + (fr * 16 > BAYER[(y & 3) * 4 + (x & 3)] ? 1 : 0))], o = (y * W + x) * 4;
+        d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    const rand = DEG.rng(DEG.hash("space:" + W));
+    for (let y = 0; y < H; y++) {
+      const t = 1 - y / H, p = t < 0.2 ? 0 : (t - 0.2) * 0.03;
+      for (let x = 0; x < W; x++) if (rand() < p) { c.fillStyle = rand() < 0.15 ? "#9FE0FF" : rand() < 0.3 ? "#FFE38A" : "#FFF4DC"; c.fillRect(x, y, 1, 1); }
     }
   }
-  function dropCoin(key, instant) {
-    const jar = $("#jar");
-    if (!jar || !jar.offsetParent) return;
-    const w = Math.round(40 * COIN[key].size + 6), fh = w * 0.45;
-    const x = 8 + Math.random() * Math.max(0, jar.clientWidth - w - 16);
-    const land = Math.max(4, jar.clientHeight - fh - 4 - S.pile);
-    S.pile = Math.min(S.pile + fh * 0.5, jar.clientHeight * 0.7);
-    const coin = DEG.el(`<div class="jar-coin">${coinFlat(key, w)}</div>`);
-    jar.appendChild(coin);
-    const put = (v) => (coin.style.transform = `translate3d(${x.toFixed(1)}px,${v.toFixed(1)}px,0)`);
-    if (instant) { put(land); return; }
-    const sp = new DEG.Spring({ value: -fh - 30, response: 0.5, damping: 0.5, restDelta: 0.4, onUpdate: put });
-    put(-fh - 30);
-    sp.set(land, { velocity: 700 });
+
+  const cityCanvas = () => app.querySelector(".city-canvas");
+  function applyCam(v) {
+    const y = Math.round(v), cc = cityCanvas();
+    if (cc) cc.style.transform = y ? `translateY(${y}px)` : "";
+    upper.style.transform = `translateY(calc(-100% + ${y}px))`;
+    build.style.transform = `translate(-50%, calc(-100% + ${y}px))`;
   }
+  // The camera follows the roof floor by floor, so the climb and the world move together
+  const setCam = (v) => applyCam(v);
+
+  // Every climb takes about the same time: slow off the ground, fast through the middle,
+  // slow into the top floor. Bigger blocks run a touch longer so the height still reads.
+  const climbTime = (add) => 900 + add * 14; // penny 0.9 s, toonie 1.6 s
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let climbRaf = 0, climbWait = 0;
+  const stopClimb = () => { cancelAnimationFrame(climbRaf); clearTimeout(climbWait); };
+  const showHeight = () => (clip.style.height = level(B.shown) + "px");
+  function resetTower() {
+    stopClimb();
+    B.floors = floorsOf(S.results);
+    B.shown = B.floors.length;
+    layoutTower(); showHeight();
+    setCam(camFor(B.shown));
+  }
+  function grow(r, done) {
+    stopClimb();
+    if (!r.tier) return;
+    const from = B.floors.length; // finish any climb still running
+    const add = FLOORS[r.tier], T = climbTime(add);
+    B.floors = floorsOf(S.results);
+    B.shown = from;
+    layoutTower(); showHeight(); setCam(camFor(from));
+    const topOut = () => {
+      popEl.innerHTML = `+${add}<small>${add === 1 ? "floor" : "floors"}</small>`;
+      popEl.classList.remove("go"); void popEl.offsetWidth; popEl.classList.add("go");
+      if (done) done();
+      if (B.floors.length >= MAX_FLOORS) { DEG.sound.play("win"); DEG.toast("You reached the edge of space!", { duration: 3200 }); }
+    };
+    if (DEG.reducedMotion) { B.shown = B.floors.length; showHeight(); setCam(camFor(B.shown)); topOut(); return; }
+    let t0 = 0, lastClick = 0, lastBuzz = 0;
+    const frame = (now) => {
+      if (!t0) t0 = now;
+      const t = Math.min(1, (now - t0) / T);
+      const k = from + Math.round(easeInOut(t) * add);
+      if (k !== B.shown) {
+        B.shown = k; showHeight(); setCam(camFor(k));
+        // One click per floor when slow; when floors fly past, click at most every 45 ms
+        if (now - lastClick > 45) { DEG.sound.play("pop"); lastClick = now; }
+        if (now - lastBuzz > 140) { DEG.haptic(4); lastBuzz = now; }
+      }
+      if (t < 1) climbRaf = requestAnimationFrame(frame);
+      else topOut();
+    };
+    climbWait = setTimeout(() => (climbRaf = requestAnimationFrame(frame)), 180);
+  }
+  // Keyboard opening or closing resizes the city; keep the climb where it is
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!play.hidden) { layoutTower(); showHeight(); setCam(camFor(B.shown)); } }).observe(app);
 
   /* ---------------- HUD ---------------- */
   const scoreSpring = new DEG.Spring({ value: 0, response: 0.7, damping: 1, restDelta: 0.3, onUpdate: (v) => (scoreEl.textContent = Math.round(v)) });
@@ -248,7 +336,7 @@
       const r = S.results[i];
       let style = "", cls = "pip";
       if (r) {
-        if (r.tier) style = RARE ? `background:${COIN[r.tier].fill}` : `background:${tierByKey(r.tier).color}`;
+        if (r.tier) style = `background:${tierColor(r.tier)}`;
         else cls += " miss";
       } else if (i === S.results.length && !S.locked) cls += " now";
       html += `<span class="${cls}" style="${style}"></span>`;
@@ -256,19 +344,20 @@
     pipsEl.innerHTML = html;
   }
 
-  /* ---------------- timer ---------------- */
+  /* ---------------- timer: one pixel cell per second ---------------- */
   let tEnd = 0, tRaf = 0, lastSec = SECONDS;
-  const ring = $("#ring"), secsEl = $("#secs"), timerEl = $("#timer");
+  const secsEl = $("#secs"), timerEl = $("#timer"), cells = DEG.$$("#cells i");
+  function paintCells(sec) { cells.forEach((c, i) => c.classList.toggle("on", i < sec)); }
   function startTimer() {
     tEnd = performance.now() + SECONDS * 1000; lastSec = SECONDS + 1;
     timerEl.classList.remove("urgent");
+    paintCells(SECONDS);
     cancelAnimationFrame(tRaf);
     const loop = (now) => {
       const rem = Math.max(0, tEnd - now);
-      ring.style.strokeDashoffset = String(RING * (1 - rem / (SECONDS * 1000)));
       const sec = Math.ceil(rem / 1000);
       if (sec !== lastSec) {
-        lastSec = sec; secsEl.textContent = sec;
+        lastSec = sec; secsEl.textContent = sec; paintCells(sec);
         if (sec <= 5 && sec > 0) { timerEl.classList.add("urgent"); DEG.sound.play("tick"); }
       }
       if (rem <= 0) { finish({ kind: "timeout" }); return; }
@@ -297,13 +386,17 @@
   }
 
   /* ---------------- flow ---------------- */
-  function showScreen(s) { [intro, play, done].forEach((x) => (x.hidden = x !== s)); }
+  function showScreen(s) {
+    [intro, play, done].forEach((x) => (x.hidden = x !== s));
+    if (s !== play) { stopClimb(); setCam(0); }
+  }
 
   function loadPrompt() {
     const p = cur();
     S.locked = false;
     S.open = S.results.length; save();
-    stage.innerHTML = `<div class="card prompt-card"><div class="eyebrow">Prompt ${S.results.length + 1} of ${ROUND}</div><div class="prompt-text">${esc(p.q)}</div><div class="hint">${esc(CFG.hint)}</div></div>`;
+    play.classList.remove("revealing");
+    stage.innerHTML = `<div class="card prompt-card"><span class="sr-only">Prompt ${S.results.length + 1} of ${ROUND}.</span><p class="prompt-text">${esc(p.q)}</p><p class="hint">${DEG.icon("up", 14)}${esc(CFG.hint)}</p></div>`;
     stage.scrollTop = 0;
     cardIn(stage.firstElementChild);
     input.value = ""; input.disabled = false;
@@ -350,37 +443,20 @@
     save();
     renderPips();
     cardOut(stage.firstElementChild);
+    play.classList.add("revealing");
 
     if (r.tier) {
-      sceneHit(r.tier);
       if (RARE) {
-        dropCoin(r.tier);
-        setTimeout(() => { const big = r.pts >= 75; DEG.sound.play(big ? "bigcoin" : "coin"); DEG.haptic(big ? [12, 40, 12] : 12); }, 180);
+        grow(r, () => { const big = r.pts >= 75; DEG.sound.play(big ? "bigcoin" : "coin"); DEG.haptic(big ? [12, 40, 12] : 12); });
       } else {
+        grow(r);
         DEG.sound.play("rise");
         setTimeout(() => { DEG.sound.play(r.tier === "ceo" ? "win" : "good"); DEG.haptic(r.tier === "ceo" ? [12, 40, 12] : 12); }, 420);
       }
     } else {
       DEG.sound.play("bad"); DEG.haptic(30);
     }
-    setTimeout(() => showReveal(p, r), r.tier ? 720 : 260);
-  }
-
-  function boardHTML(p, r) {
-    if (RARE) {
-      const sorted = p.a.slice().sort((x, y) => y[1] - x[1]);
-      const rarest = sorted.slice(0, 3), common = sorted.slice(-3).reverse();
-      return `<div class="board"><h3 class="eyebrow">Rarest on the board</h3><ol>${rarest.map((a) => {
-        const t = rareTier(a[1]);
-        return `<li class="${a[0] === r.name ? "me" : ""}"><span>${coinSVG(t.key, 32)}</span><span>${esc(a[0])}${p.why[a[0]] ? `<small>${esc(p.why[a[0]])}</small>` : ""}</span><span class="p">+${t.pts}</span></li>`;
-      }).join("")}</ol><p class="also">Most people say: ${common.map((a) => esc(a[0])).join(", ")}</p></div>`;
-    }
-    const ranked = p.a.map((a) => ({ a, rank: commonRank(p, a) })).sort((x, y) => x.rank - y.rank).slice(0, 5);
-    const rare = p.a.slice().sort((x, y) => y[1] - x[1]).slice(0, 2);
-    return `<div class="board"><h3 class="eyebrow">Top answers</h3><ol>${ranked.map(({ a, rank }) => {
-      const t = commonTier(rank);
-      return `<li class="${a[0] === r.name ? "me" : ""}"><span class="rk">#${rank}</span><span>${esc(a[0])}</span><span class="p">+${t.pts}</span></li>`;
-    }).join("")}</ol><p class="also">Rare but correct: ${rare.map((a) => esc(a[0])).join(", ")}</p></div>`;
+    setTimeout(() => showReveal(p, r), r.tier && FLOORS[r.tier] ? 180 + climbTime(FLOORS[r.tier]) + 150 : 300);
   }
 
   function showReveal(p, r) {
@@ -388,24 +464,24 @@
     if (r.tier) {
       const t = tierByKey(r.tier);
       name = t.name;
-      flavor = t.line + (!RARE && r.rank ? ` It ranks #${r.rank} on the board.` : "");
+      flavor = t.line + (RARE ? ` Your tower grows ${FLOORS[r.tier]} ${FLOORS[r.tier] === 1 ? "floor" : "floors"}.` : "");
     } else {
       name = r.kind === "pass" ? "PASSED" : "OUT OF TIME";
-      flavor = "No answer, no pay.";
+      flavor = "No answer, no new floors.";
     }
     const last = S.results.length >= ROUND;
-    const why = r.name && p.why[r.name] ? `<p class="why"><b>Why it counts:</b> ${esc(p.why[r.name])}</p>` : "";
-    const color = r.tier ? (RARE ? COIN[r.tier].hi : tierByKey(r.tier).color) : "var(--s-ink-2)";
-    stage.innerHTML = `<div class="card reveal" role="status">
-      <div class="eyebrow">Prompt ${S.results.length} of ${ROUND}</div>
-      <div class="badge" id="badge">${badgeFor(r, 96)}</div>
-      <h2 class="tier-name" style="color:${color}">${name}</h2>
-      ${r.name ? `<p class="your-answer">“${esc(r.name)}”</p>` : ""}
-      <div class="gain">+${r.pts} pts</div>
+    const color = r.tier ? (RARE ? COIN_INK[r.tier] : tierByKey(r.tier).color) : "var(--ink-2)";
+    stage.innerHTML = `<div class="card reveal${r.tier ? "" : " miss"}" role="status">
+      <div class="rv-head">
+        <div class="badge" id="badge">${badgeFor(r, 64)}</div>
+        <div class="rv-text">
+          <h2 class="tier-name sign" style="color:${color}">${name}</h2>
+          ${r.name ? `<p class="your-answer">“${esc(r.name)}”</p>` : ""}
+        </div>
+        <div class="gain num">+${r.pts}</div>
+      </div>
       <p class="flavor">${esc(flavor)}</p>
-      ${why}
-      ${boardHTML(p, r)}
-      <button class="btn btn-accent btn-lg btn-block btn-next" id="nextBtn">${last ? "See results" : "Next prompt"}</button>
+      <button class="btn btn-primary btn-lg btn-block btn-next" id="nextBtn">${last ? "See results" : "Next prompt"}${DEG.icon("play", 16)}</button>
     </div>`;
     stage.scrollTop = 0;
     const card = stage.firstElementChild;
@@ -440,7 +516,7 @@
   function titleFor(score) { return TITLES.find((t) => score >= t[0])[1]; }
 
   function shareText() {
-    const label = S.mode === "daily" ? `Daily #${DEG.dayNumber()}` : "Unlimited";
+    const label = S.mode === "daily" ? "Daily" : "Unlimited";
     const marks = S.results.map((r) => (r.tier ? (RARE ? tierByKey(r.tier).label : tierByKey(r.tier).short) : "—")).join(" ");
     return `${CFG.name} · ${label}\n${S.score}/${ROUND * 100} pts · ${titleFor(S.score)}\n${marks}\n${DEG.siteUrl()}`;
   }
@@ -448,28 +524,29 @@
   function showDone() {
     showScreen(done);
     const daily = S.mode === "daily";
-    const best = DEG.store.get(CFG.game + ":best", 0);
     $("#doneInner").innerHTML = `
       <div class="done-head">
-        <div class="eyebrow">${daily ? `Daily #${DEG.dayNumber()} complete` : "Unlimited round"}</div>
-        <div class="big num" id="bigScore">0<small>pts</small></div>
-        <div class="rank">${esc(titleFor(S.score))}</div>
+        <h1 class="sr-only">${esc(CFG.name)} results</h1>
+        <div class="big sign num" id="bigScore">0</div>
+        <p class="big-unit outlined">pts · ${daily ? "Daily" : "Unlimited round"}</p>
+        <p class="rank">${esc(titleFor(S.score))}</p>
+        <p class="tower-note outlined">${floorsOf(S.results).length >= MAX_FLOORS ? "Your tower reached the edge of space" : "Your tower"}: <b class="num">${floorsOf(S.results).length}</b> floors</p>
       </div>
-      <div class="card"><ol class="result-list">${S.results.map((r) => {
+      <div class="card results-card"><ol class="result-list">${S.results.map((r) => {
         const p = byId[r.id];
-        return `<li><span>${badgeFor(r, 40)}</span><div><div class="q">${esc(p.q)}</div><div class="a">${r.name ? esc(r.name) : r.kind === "pass" ? "Passed" : "Out of time"}</div></div><div class="pts">+${r.pts}</div></li>`;
+        return `<li><span>${badgeFor(r, 40)}</span><div><div class="q">${esc(p.q)}</div><div class="a">${r.name ? esc(r.name) : r.kind === "pass" ? "Passed" : "Out of time"}</div></div><div class="pts${r.pts ? "" : " zero"}">+${r.pts}</div></li>`;
       }).join("")}</ol></div>
       <div class="done-actions">
-        <button class="btn btn-accent btn-lg btn-block" id="shareBtn">Share result</button>
+        <button class="btn btn-primary btn-lg btn-block" id="shareBtn">Share result</button>
         <div class="row">
           <button class="btn" id="againBtn">${daily ? "Play Unlimited" : "Play again"}</button>
           <a class="btn" href="../">All games</a>
         </div>
       </div>
-      ${daily ? `<p class="next-daily">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>` : `<p class="next-daily">Best Unlimited round: <b class="num">${Math.max(best, S.score)}</b> pts</p>`}`;
+      ${daily ? `<p class="next-daily">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>` : ""}`;
     DEG.startCountdowns();
     const big = $("#bigScore");
-    const sp = new DEG.Spring({ value: 0, response: 0.9, damping: 1, restDelta: 0.3, onUpdate: (v) => (big.firstChild.nodeValue = String(Math.round(v))) });
+    const sp = new DEG.Spring({ value: 0, response: 0.9, damping: 1, restDelta: 0.3, onUpdate: (v) => (big.textContent = String(Math.round(v))) });
     sp.set(S.score);
     if (S.score >= 450) DEG.sound.play("win");
     $("#shareBtn").addEventListener("click", () => DEG.share(shareText()));
@@ -499,10 +576,8 @@
       S.results = []; S.score = 0; S.done = false; S.open = -1;
     }
     showScreen(play);
-    buildScene();
-    S.results.forEach((r) => { if (r.tier) { if (RARE) dropCoin(r.tier, true); } });
-    const lastHit = S.results.slice().reverse().find((r) => r.tier);
-    if (lastHit) sceneHit(lastHit.tier, true);
+    play.classList.remove("revealing");
+    resetTower();
     scoreSpring.jump(S.score);
     loadPrompt();
   }
@@ -531,32 +606,32 @@
   });
 
   /* ---------------- intro ---------------- */
-  const startBtn = $("#startBtn"), introMeta = $("#introMeta");
+  const startBtn = $("#startBtn"), startLabel = $("#startLabel"), introMeta = $("#introMeta");
   const params = new URLSearchParams(location.search);
   S.pendingMode = params.get("mode") === "unlimited" ? "unlimited" : "daily";
   const seg = DEG.segmented($("#modeSeg"), S.pendingMode, (v) => { S.pendingMode = v; refreshIntro(); history.replaceState(null, "", "?mode=" + v); });
   function refreshIntro() {
-    const n = DEG.dayNumber();
     if (S.pendingMode === "daily") {
       const st = DEG.store.get(dailyKey(), null);
       const sameDay = st && st.ids && st.ids.join() === dailyIds().join();
-      if (sameDay && st.done) { startBtn.textContent = "See today’s results"; introMeta.innerHTML = `Daily #${n} done · ${st.score} pts · next in <span class="countdown" data-countdown></span>`; }
-      else if (sameDay && st.results && st.results.length) { startBtn.textContent = "Resume daily"; introMeta.textContent = `Daily #${n} · prompt ${Math.min(ROUND, st.results.length + 1)} of ${ROUND}`; }
-      else { startBtn.textContent = "Start daily"; introMeta.textContent = `Daily #${n} · ${ROUND} prompts · ${SECONDS} seconds each · one try`; }
+      if (sameDay && st.done) { startLabel.textContent = "See today’s results"; introMeta.innerHTML = `Done today · ${st.score} pts · next in <span class="countdown" data-countdown></span>`; }
+      else if (sameDay && st.results && st.results.length) { startLabel.textContent = "Resume daily"; introMeta.textContent = `Prompt ${Math.min(ROUND, st.results.length + 1)} of ${ROUND}`; }
+      else { startLabel.textContent = "Start daily"; introMeta.textContent = `One try · ${SECONDS} seconds a prompt`; }
     } else {
-      const best = DEG.store.get(CFG.game + ":best", 0);
-      startBtn.textContent = "Start Unlimited";
-      introMeta.textContent = `${PROMPTS.length} prompts in the pool · ${ROUND} per round` + (best ? ` · best ${best}` : "");
+      startLabel.textContent = "Start Unlimited";
+      introMeta.textContent = "";
     }
     DEG.startCountdowns();
   }
   startBtn.addEventListener("click", () => start(S.pendingMode));
   refreshIntro();
 
-  // Emblem arrives with a little spring
-  const em = $("#emblem");
-  const esp = new DEG.Spring({ value: 0.6, response: 0.6, damping: 0.62, restDelta: 0.002, onUpdate: (v) => (em.style.transform = `scale(${v.toFixed(4)}) rotate(${((1 - v) * 30).toFixed(2)}deg)`) });
-  esp.onUpdate(0.6); requestAnimationFrame(() => esp.set(1));
+  // The sign drops into the sky on a spring
+  const sign = $(".intro-title");
+  if (!DEG.reducedMotion) {
+    const tsp = new DEG.Spring({ value: -40, response: 0.7, damping: 0.72, restDelta: 0.05, onUpdate: (v) => (sign.style.transform = `translateY(${v.toFixed(2)}px)`) });
+    tsp.onUpdate(-40); requestAnimationFrame(() => tsp.set(0));
+  }
 
   DEG.trackViewport();
   // Expose for testing in the console

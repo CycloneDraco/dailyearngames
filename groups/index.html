@@ -3,31 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Four Figures: sort 16 money words into four secret groups of four.">
-<title>Four Figures · Daily Earn Games</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='24' height='24' rx='6' fill='%23A6DFC0'/%3E%3Crect x='34' y='6' width='24' height='24' rx='6' fill='%23A7C7F2'/%3E%3Crect x='6' y='34' width='24' height='24' rx='6' fill='%23F6BA8F'/%3E%3Crect x='34' y='34' width='24' height='24' rx='6' fill='%23EDC95A'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2B2357">
+<meta name="description" content="Earnnections: sort 16 money words into four secret groups of four.">
+<title>Earnnections · Where did my $20 go?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='16' height='5' fill='%2353306F'/%3E%3Crect x='0' y='5' width='16' height='4' fill='%2394457D'/%3E%3Crect x='0' y='9' width='16' height='3' fill='%23D8667A'/%3E%3Crect x='0' y='12' width='16' height='4' fill='%23F7A067'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%237EDC8E'/%3E%3Crect x='1' y='6' width='6' height='1' fill='%233E9A5C'/%3E%3Crect x='1' y='1' width='6' height='1' fill='rgba(255,255,255,.35)'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2379B8F0'/%3E%3Crect x='9' y='6' width='6' height='1' fill='%233D78B8'/%3E%3Crect x='9' y='1' width='6' height='1' fill='rgba(255,255,255,.35)'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23F59A5B'/%3E%3Crect x='1' y='14' width='6' height='1' fill='%23B35E2A'/%3E%3Crect x='1' y='9' width='6' height='1' fill='rgba(255,255,255,.35)'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23F6C453'/%3E%3Crect x='9' y='14' width='6' height='1' fill='%23B8841A'/%3E%3Crect x='9' y='9' width='6' height='1' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Tiny5&display=swap">
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/groups.css">
 </head>
 <body class="ff">
-<header class="topbar">
+<header class="topbar" data-city="groups" data-horizon="1" data-clouds="2" data-sun-x=".12" data-sun-size=".34" data-sun-lift=".9" data-skyline=".62" data-bus="off">
   <div class="topbar-left">
-    <a class="back-link" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
+    <a class="back-link" href="../"><span data-icon="back" data-size="18"></span><span class="bl-text">Games</span></a>
   </div>
-  <div class="topbar-title">Four Figures</div>
+  <h1 class="topbar-title sign">Earnnections</h1>
   <div class="topbar-right">
-    <button class="icon-btn" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 015.2 1c0 1.8-2.6 2.3-2.6 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>
-    <button class="icon-btn" id="statsBtn" aria-label="Results and stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+    <button class="icon-btn" id="helpBtn" aria-label="How to play"><span data-icon="help" data-size="22"></span></button>
+    <button class="icon-btn" id="statsBtn" aria-label="Results and stats"><span data-icon="stats" data-size="22"></span></button>
     <button class="icon-btn" data-sound-toggle></button>
   </div>
 </header>
 
 <main class="gf">
   <div class="gf-head">
-    <div class="seg" id="modeSeg"><span class="seg-thumb"></span><button data-value="daily">Daily</button><button data-value="unlimited">Unlimited ∞</button></div>
-    <p class="gf-label num" id="label"></p>
+    <div class="seg" id="modeSeg"><span class="seg-thumb"></span><button data-value="daily">Daily</button><button data-value="unlimited">Unlimited <span data-icon="infinity" data-size="16"></span></button></div>
   </div>
   <p class="gf-prompt">Make four groups of four!</p>
 
@@ -50,6 +51,7 @@
 </main>
 
 <script src="../assets/js/core.js"></script>
+<script src="../assets/js/city.js"></script>
 <script src="../data/groups.js"></script>
 <script src="../assets/js/groups.js"></script>
 </body>

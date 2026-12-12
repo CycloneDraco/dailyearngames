@@ -1,4 +1,4 @@
-/* Fiver: guess the five-letter money word in six tries. */
+/* Earndle: guess the five-letter money word in six tries. */
 (function () {
   "use strict";
   var $ = DEG.$, $$ = DEG.$$, esc = DEG.esc;
@@ -65,7 +65,7 @@
   function save() {
     DEG.store.set(S.mode === "daily" ? dailyKey() : "word:unl", { idx: S.idx, rows: S.rows, done: S.done, won: S.won });
   }
-  function label() { return S.mode === "daily" ? "Fiver #" + DEG.dayNumber() : "Unlimited · " + WORDS.length + " words in the pool"; }
+  function label() { return "Earndle · " + (S.mode === "daily" ? "Daily" : "Unlimited"); }
 
   /* ---------- rendering ---------- */
   function buildBoard() {
@@ -78,7 +78,6 @@
   }
   function cell(r, c) { return board.children[r].children[c]; }
   function render() {
-    $("#label").textContent = label();
     buildBoard();
     S.rows.forEach(function (g, r) {
       var st = evaluate(g, S.answer);
@@ -102,7 +101,7 @@
     kb.hidden = S.done;
     $("#endWord").textContent = S.answer;
     $("#endMeaning").textContent = S.meaning;
-    nextBtn.textContent = S.mode === "daily" ? "Play Unlimited ∞" : "Next word";
+    nextBtn.textContent = S.mode === "daily" ? "Play Unlimited" : "Next word";
   }
   /* Size tiles to whatever height is left between the header and the keyboard. */
   function fit() {
@@ -117,9 +116,10 @@
   var rq = 0;
   window.addEventListener("resize", function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(fit); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(fit); });
+  if (document.fonts) document.fonts.ready.then(function () { fit(); });
 
   /* ---------- keyboard ---------- */
-  var BACK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 011 1v12a1 1 0 01-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
+  var BACK_SVG = DEG.icon("del", 26);
   function buildKeyboard() {
     var rows = ["QWERTYUIOP", "ASDFGHJKL", "+ZXCVBNM-"];
     kb.innerHTML = rows.map(function (r, ri) {
@@ -254,7 +254,7 @@
   /* ---------- sheets ---------- */
   function shareText() {
     var E = hc ? { correct: "🟧", present: "🟦", absent: "⬛" } : { correct: "🟩", present: "🟨", absent: "⬛" };
-    var head = (S.mode === "daily" ? "Fiver #" + DEG.dayNumber() : "Fiver ∞") + " " + (S.won ? S.rows.length : "X") + "/6";
+    var head = label() + " " + (S.won ? S.rows.length : "X") + "/6";
     var grid = S.rows.map(function (g) { return evaluate(g, S.answer).map(function (s) { return E[s]; }).join(""); }).join("\n");
     return head + "\n" + grid + "\n" + DEG.siteUrl();
   }
@@ -269,16 +269,15 @@
       return '<div class="' + (me ? "me" : "") + '"><span>' + (i + 1) + '</span><i class="num" style="--w:' + Math.max(8, Math.round((n / top) * 100)) + '%">' + n + "</i></div>";
     }).join("");
     var html = '<div class="res">' +
-      '<div class="eyebrow">' + esc(label()) + "</div>" +
       '<h2 class="title-1">' + esc(title) + "</h2>" +
       '<p class="caption">' + sub + "</p>" +
       (S.done ? '<div class="res-word"><b>' + esc(S.answer) + "</b><span>" + esc(S.meaning) + "</span></div>" : "") +
       '<div class="stat-row"><div><b class="num">' + s.played + '</b><span>Played</span></div><div><b class="num">' + pct + '</b><span>Win %</span></div><div><b class="num">' + s.streak + '</b><span>Daily streak</span></div><div><b class="num">' + s.max + "</b><span>Best streak</span></div></div>" +
-      '<div class="eyebrow" style="text-align:left">Guess distribution</div><div class="dist">' + dist + "</div>" +
+      '<h3 class="sub-h">Guess distribution</h3><div class="dist">' + dist + "</div>" +
       '<div class="res-actions">' +
-      (S.done ? '<button class="btn btn-accent btn-lg btn-block" data-act="share">Share result</button>' : "") +
+      (S.done ? '<button class="btn btn-primary btn-lg btn-block" data-act="share">Share result</button>' : "") +
       (S.mode === "daily" ? '<p class="res-next">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>' : "") +
-      (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited ∞" : "Next word") + "</button>" : "") +
+      (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited" : "Next word") + "</button>" : "") +
       '<a class="btn btn-ghost btn-block" href="../">All games</a>' +
       "</div></div>";
     var sh = DEG.sheet({ content: html, label: "Results" });
@@ -301,7 +300,7 @@
       "<li>Each guess must be a real five-letter word. Hit Enter to check it.</li>" +
       "<li>Tiles change colour to show how close you were.</li>" +
       "</ul>" +
-      '<div class="eyebrow">Examples</div>' +
+      '<h3 class="sub-h">Examples</h3>' +
       '<div class="ex">' + exRow("WAGES", 0, "correct") + "<p><b>W</b> is in the word and in the right spot.</p></div>" +
       '<div class="ex">' + exRow("TAXES", 1, "present") + "<p><b>A</b> is in the word but in the wrong spot.</p></div>" +
       '<div class="ex">' + exRow("BONUS", 3, "absent") + "<p><b>U</b> is not in the word at all.</p></div>" +

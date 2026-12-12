@@ -1,5 +1,5 @@
 /*
-  Four Figures puzzles. Each puzzle has 4 groups of 4.
+  Earnnections puzzles. Each puzzle has 4 groups of 4.
   level 1 = easiest ($) ... level 4 = trickiest ($$$$).
   Every word appears once per puzzle. Red herrings are deliberate.
 */

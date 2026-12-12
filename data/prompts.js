@@ -1,9 +1,9 @@
 /*
-  Survey prompts for Rare Coin and Common Cents.
+  Survey prompts for Earnillion.
   Each answer: [name, rarity 1-100, ...aliases]
     rarity = roughly how few of ~28 Grade 12 students in BC would think of it
     (1-10 = almost everyone, 50-100 = niche but correct).
-  why:   short explanation shown for the rarest answers.
+  why:   short explanation for the rarest answers (not shown in the game right now).
   wrong: [tempting answer, why it's wrong, ...aliases] - shown as a nudge, player can try again.
   Facts checked for British Columbia / Canada, December 2026.
 */

@@ -1,4 +1,4 @@
-/* Four Figures: find four groups of four among 16 money words. */
+/* Earnnections: find four groups of four among 16 money words. */
 (function () {
   "use strict";
   var $ = DEG.$, $$ = DEG.$$, esc = DEG.esc;
@@ -66,7 +66,7 @@
   }
   function levelOfWord(w) { return S.puz.groups[S.groupOf[w]].level; }
   function label() {
-    return S.mode === "daily" ? "Four Figures #" + DEG.dayNumber() : "Unlimited · Puzzle " + (S.idx + 1) + " of " + PUZ.length;
+    return "Earnnections · " + (S.mode === "daily" ? "Daily" : "Unlimited");
   }
 
   /* ---------- rendering ---------- */
@@ -85,7 +85,6 @@
   }
   function render() {
     body.classList.toggle("done", S.done);
-    $("#label").textContent = label();
     solvedEl.innerHTML = S.solved.map(function (gi) { return barHTML(gi, false); }).join("") +
       S.revealed.map(function (gi) { return barHTML(gi, true); }).join("");
     grid.innerHTML = "";
@@ -102,7 +101,7 @@
     var left = MAX_MISTAKES - S.mistakes;
     if (!animate || coinsEl.children.length !== MAX_MISTAKES) {
       coinsEl.innerHTML = "";
-      for (var i = 0; i < MAX_MISTAKES; i++) coinsEl.appendChild(DEG.el('<span class="mcoin' + (i >= left ? " lost" : "") + '"></span>'));
+      for (var i = 0; i < MAX_MISTAKES; i++) coinsEl.appendChild(DEG.el('<span class="mcoin' + (i >= left ? " lost" : "") + '">' + DEG.coinSVG("loonie", 22) + "</span>"));
     } else {
       Array.prototype.forEach.call(coinsEl.children, function (c, i) { c.classList.toggle("lost", i >= left); });
     }
@@ -115,17 +114,18 @@
     submitBtn.disabled = S.sel.length !== 4 || S.busy;
     deselBtn.disabled = !S.sel.length || S.busy;
     shuffleBtn.disabled = S.busy || S.order.length < 2;
-    nextBtn.textContent = S.mode === "daily" ? "Play Unlimited ∞" : "Next puzzle";
+    nextBtn.textContent = S.mode === "daily" ? "Play Unlimited" : "Next puzzle";
   }
   function fitAll() {
     var t0 = grid.firstElementChild;
     if (!t0) return;
     var w = t0.getBoundingClientRect().width;
-    var max = Math.round(DEG.clamp(w / 6.2, 13, 20));
+    var max = Math.round(DEG.clamp(w / 4.6, 14, 24));
     $$(".t", grid).forEach(function (n) { DEG.fitText(n, max, 9); });
   }
   var rq = 0;
   window.addEventListener("resize", function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(fitAll); });
+  if (document.fonts) document.fonts.ready.then(function () { fitAll(); });
 
   /* ---------- interaction ---------- */
   function toggle(t) {
@@ -280,14 +280,13 @@
       return "<div>" + g.map(function (w) { return '<i style="--c:var(--l' + levelOfWord(w) + ')"></i>'; }).join("") + "</div>";
     }).join("") + "</div>" : "";
     var html = '<div class="res">' +
-      '<div class="eyebrow">' + esc(label()) + "</div>" +
       '<h2 class="title-1">' + (S.done ? resultTitle() : "Your stats") + "</h2>" +
       '<p class="caption">' + sub + "</p>" + egrid +
       '<div class="stat-row"><div><b class="num">' + s.played + '</b><span>Played</span></div><div><b class="num">' + pct + '</b><span>Win %</span></div><div><b class="num">' + s.streak + '</b><span>Daily streak</span></div><div><b class="num">' + s.perfect + "</b><span>Perfect</span></div></div>" +
       '<div class="res-actions">' +
-      (S.done ? '<button class="btn btn-accent btn-lg btn-block" data-act="share">Share result</button>' : "") +
+      (S.done ? '<button class="btn btn-primary btn-lg btn-block" data-act="share">Share result</button>' : "") +
       (S.mode === "daily" ? '<p class="res-next">Next daily in <span class="countdown" data-countdown>--:--:--</span></p>' : "") +
-      (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited ∞" : "Next puzzle") + "</button>" : "") +
+      (S.done ? '<button class="btn btn-block" data-act="next">' + (S.mode === "daily" ? "Play Unlimited" : "Next puzzle") + "</button>" : "") +
       '<a class="btn btn-ghost btn-block" href="../">All games</a>' +
       "</div></div>";
     var sh = DEG.sheet({ content: html, label: "Results" });
@@ -314,7 +313,7 @@
       "<li>Each wrong guess costs a coin. Lose all four and the puzzle ends.</li>" +
       "<li>Watch for red herrings: a word can look like it fits more than one group.</li>" +
       "</ul>" +
-      '<div class="eyebrow">Examples</div><div class="help-ex">' + bars + "</div>" +
+      '<h3 class="sub-h">Examples</h3><div class="help-ex">' + bars + "</div>" +
       '<div class="help-levels">' + lv + "</div>" +
       '<p class="caption">Groups run from $ (straightforward) to $$$$ (sneaky). Daily is the same puzzle for everyone; Unlimited deals from all ' + PUZ.length + " puzzles.</p></div>";
     DEG.sheet({ content: html, label: "How to play" });

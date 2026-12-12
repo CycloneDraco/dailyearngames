@@ -1,4 +1,4 @@
-/* Fiver answers: five-letter words about earning, with a one-line meaning shown after each game. */
+/* Earndle answers: five-letter words about earning, with a one-line meaning shown after each game. */
 window.DEG_WORDS = [
   ["WAGES", "Pay for work, usually counted by the hour."],
   ["MONEY", "What you earn, save, spend and (hopefully) grow."],
