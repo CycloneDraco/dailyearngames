@@ -49,6 +49,8 @@ typography:
     letterSpacing: "normal"
 rounded:
   none: "0px"
+  launch-card: "12px"
+  launch-control: "8px"
 spacing:
   xs: "6px"
   sm: "10px"
@@ -70,11 +72,11 @@ components:
     textColor: "{colors.gold}"
     rounded: "{rounded.none}"
     height: "68px"
-  card:
+  launch-card:
     backgroundColor: "{colors.ground-2}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "20px"
+    rounded: "{rounded.launch-card}"
+    padding: "16px"
   tile:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.paper-ink}"
@@ -109,25 +111,25 @@ Motion uses interruptible springs for the segmented control, sheets, score count
 
 ## Layout
 
-- Hub: a full-width city scene with the title in the sky and a "Play now" link down to the game directory; a gold-framed directory board is the main destination.
+- Hub: a full-width city scene with the title in the sky and a clear "Play now" link down to three launch cards. The game art and skyline keep the pixel identity; low-contrast hairlines and restrained rounded corners make the actions easier to scan.
 - Earnillion: the city fills the screen. The HUD sits at the top, your tower stands centred on the street (at 56% of the height), and the prompt and answer cards sit low, just above the answer bar, so the sky stays clear for the tower.
 - Earnnections and Earndle: a short skyline strip as the top bar (title as a sign, pixel icon buttons), with the game on the dark ground below. On narrow screens the back link becomes icon-only.
 - Content columns cap at 540–680px; everything works from 360px wide up to a projector.
 
 ## Elevation & Depth
 
-Depth is pixel-built, not blurred: a 3px `outline` ring around frames, inset bevels (light top edge, dark bottom edge) on buttons, tiles and keys, and a press that moves the element down 2px. The only glow is the Start button's stepped ring (hard gold rings at 30% and 12%, no blur). Cards use one soft drop shadow so they read above the street.
+Game screens use pixel-built depth: a 3px `outline` ring around frames, inset bevels (light top edge, dark bottom edge) on tiles and keys, and a press that moves the element down 2px. The only glow is Earnillion's stepped ring (hard gold rings at 30% and 12%, no blur). On the start page, launched cards use a thin cream alpha edge against stepped plum surfaces; inner controls use a smaller corner radius than their card, with no heavy frames or shadows.
 
 ## Shapes
 
-Square corners everywhere (`border-radius: 0`). Borders are 2–3px. Icons are drawn on a 12×12 grid as SVG rects (`DEG.icon`); coins are 16×16 pixel art (`DEG.coinSVG`). No unicode or emoji icons in the interface.
+Game controls and board pieces keep square pixel corners. The start-page launch cards use 12px corners and their buttons 8px, with one-pixel translucent edges. Icons are drawn on a 12×12 grid as SVG rects (`DEG.icon`); coins are 16×16 pixel art (`DEG.coinSVG`). No unicode or emoji icons in the interface.
 
 ## Components
 
 - **Buttons**: `.btn` (dark, bordered), `.btn-primary` (gold), `.btn-hero` (tall, dark with a gold border and stepped glow), `.icon-btn` (dark square). All press down 2px instantly.
 - **Segmented control** (`.seg`): Daily / Unlimited, with a gold block that slides on a spring.
 - The two buttons in that selector are one control: the gold block marks the selected mode, while the other option stays dark. A static scanner sees adjacent choices as adjacent filled actions; this is intentional.
-- **Directory row** (`.dir-row`): pixel art, game name in Jersey 10, a status pill, a one-line description, Daily and Unlimited buttons.
+- **Launch card** (`.dir-row`): pixel art, game name in Jersey 10, a status tag when needed, a short description, Daily and Unlimited buttons. Three equal columns on wider screens; one column on phones.
 - **Tower** (Earnillion): a canvas drawn at the city's pixel size. Each answer adds a block of floors with a bright cornice on top, each coin double the one below: penny 1, nickel 3, dime 6, quarter 12, loonie 24, toonie 48. Seven toonies (336 floors) reach a dashed "Edge of space" line. Once the roof would pass the HUD, the city slides down so the roof stays in view and dithered sky darkening to starry black fills in above. Every climb takes about the same time (0.9 s for a penny, 1.6 s for a toonie), easing in and out so big blocks rush through the middle floors. A "+N floors" sign rises above the roof when a block finishes.
 - **Earnillion answer matching**: exact answers and aliases first, then a small typo allowance, then phrase matching for natural paraphrases. A fully named answer beats a broader partial match; known wrong answers keep their correction. Generic one-word entries like "money" or "pay" are ignored.
 - **Reveal card**: coin, coin name, your answer and points on one row, then one line of flavour and Next.
@@ -140,13 +142,13 @@ Square corners everywhere (`border-radius: 0`). Borders are 2–3px. Icons are d
 - Do keep every screen inside the one city; new screens get the canvas (`data-city`) or a skyline top bar.
 - Do keep gold as the only accent and cash green only for gains.
 - Do draw new icons on the 12×12 grid.
-- Don't use rounded corners, blurred glows, gradient text or emoji icons.
+- Don't use rounded corners on game boards, blurred glows, gradient text or emoji icons. The start page is the exception: its launch cards use small radii and translucent borders so the city scene stays the pixel-art signature.
 - Don't add a label above a heading; headings stand alone with a caption under them if needed.
 - Don't show pool sizes, per-round counts, best scores or day numbers; the user asked for them removed.
 - Don't use the reference game's ocean, boat, depth meter, split-colour title or copy, or any other game's exact name.
 
 ## Review Notes
 
-- Hallmark's kept-brand sweep: zero failures and zero unwaived reflex findings. Its 89 4px-rhythm findings are waived because the city canvas deliberately uses 3px phone pixels and 4px desktop pixels, with bevels and tap targets aligned to those pixel grids.
-- Two scanner warnings remain on the game screens: it counts the Daily and Unlimited options as two adjacent filled actions. They are one segmented selector with a single gold selected state, so the control remains as designed.
-- Hallmark's automated render tier was unavailable because its local Puppeteer dependency is not installed. Manual browser checks covered the 375×812 phone view previously and the live 1280×720 projector/desktop view for all three games in this pass.
+- Hallmark's current sweep: zero failures, two F4 warnings, and 94 spacing waivers. The warnings are the Daily/Unlimited segmented selectors, which are one control with one gold selection; the waivers keep the 3px phone and 4px desktop pixel grid intact.
+- Hallmark's automated render tier was unavailable because its local Puppeteer dependency is not installed. The refreshed start page was visually checked at 1280×720; the three game screens were previously checked at 375×812 and 1280×720.
+- Homepage inspiration from the three user-shared reels was adapted to this pixel-art project: fewer alignment edges, softer alpha borders, nested card/control radii, larger tap areas, and deliberate surface steps. Unrelated carousel and product-photo tips do not apply; smooth blur and soft gradients were left out to preserve pixel art.

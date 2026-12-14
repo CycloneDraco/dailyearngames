@@ -23,7 +23,7 @@ Play it at **https://cyclonedraco.github.io/dailyearngames/**
 
 ## Look
 
-Every screen is set in one golden-hour pixel city, drawn live on a canvas: dithered sky, low sun, skyline with lit windows, street lamps and a passing bus. In Earnillion your own tower climbs floor by floor with each answer. Type is Jersey 10 (titles) and Tiny5 (everything else), both from Google Fonts. The custom 1200 × 630 share preview is `assets/og-image.png`. Design notes live in `DESIGN.md`.
+Every screen is set in one golden-hour pixel city, drawn live on a canvas: dithered sky, low sun, skyline with lit windows, street lamps and a passing bus. The start page keeps that pixel art but uses three calmer launch cards with thin, translucent borders and larger Daily/Unlimited targets. In Earnillion your own tower climbs floor by floor with each answer. Type is Jersey 10 (titles) and Tiny5 (everything else), both from Google Fonts. The custom 1200 × 630 share preview is `assets/og-image.png`. Design notes live in `DESIGN.md`.
 
 ```
 index.html            hub
