@@ -197,6 +197,9 @@ body.survey { overflow-x: clip; overflow-y: hidden; overscroll-behavior: none; }
   .pip { width: 11px; height: 11px; }
   .answer-bar .btn { padding: 0 12px; }
 }
+@media (max-height: 760px) {
+  .answer-bar { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
 @media (max-height: 600px) {
   .intro-sky { height: calc(var(--app-h) * .56); padding-top: calc(env(safe-area-inset-top) + 48px); }
   .intro-title { font-size: clamp(3rem, 13vw, 4.4rem); }
