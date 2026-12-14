@@ -149,4 +149,4 @@ Square corners everywhere (`border-radius: 0`). Borders are 2–3px. Icons are d
 
 - Hallmark's kept-brand sweep: zero failures and zero unwaived reflex findings. Its 89 4px-rhythm findings are waived because the city canvas deliberately uses 3px phone pixels and 4px desktop pixels, with bevels and tap targets aligned to those pixel grids.
 - Two scanner warnings remain on the game screens: it counts the Daily and Unlimited options as two adjacent filled actions. They are one segmented selector with a single gold selected state, so the control remains as designed.
-- Hallmark's browser-render tier was unavailable because its local Puppeteer dependency is not installed. The pages still require a live visual check at phone and desktop sizes before considering the redesign finished.
+- Hallmark's automated render tier was unavailable because its local Puppeteer dependency is not installed. Manual browser checks covered the 375×812 phone view previously and the live 1280×720 projector/desktop view for all three games in this pass.
