@@ -2,19 +2,13 @@
 
 Three quick browser games about earning money, made for a Grade 12 BC financial-literacy class. Each one has a **Daily** puzzle that's the same for everyone and an **Unlimited ∞** mode that keeps dealing new rounds.
 
-| Game | How it plays | Pool |
-|---|---|---|
-| **Earnillion** | Answer a prompt with something few people would say. Rarer answers earn bigger coins (penny to toonie) and add more floors to your tower. | 43 prompts, ~1,300 answers |
-| **Earnnections** | Sort 16 money words into four hidden groups of four. Four mistakes allowed. | 26 puzzles |
-| **Earndle** | Guess the five-letter money word in six tries. Each answer comes with a short definition. | 111 words |
+| Game | How it plays |
+|---|---|
+| **Earnillion** | Answer a prompt with something few people would say. Rarer answers earn bigger coins and add more floors to your tower. |
+| **Earnnections** | Sort 16 money words into four hidden groups of four. Four mistakes allowed. |
+| **Earndle** | Guess the five-letter money word in six tries. Each answer comes with a short definition. |
 
 Play it at **https://cyclonedraco.github.io/dailyearngames/**
-
-## Playing as a class
-
-- Split into groups of 3–4 with one device per group.
-- Everyone gets the same Daily puzzles, so groups can compare scores at the end.
-- Earnillion is a good starting point for discussing why some answers are common and others almost nobody thinks of.
 
 ## How it works
 
@@ -22,13 +16,14 @@ Play it at **https://cyclonedraco.github.io/dailyearngames/**
 - Daily puzzles change at local midnight.
 - Progress, streaks and settings are saved in the browser (`localStorage`). Nothing is sent anywhere.
 - Unlimited mode cycles through the whole pool without repeats before reshuffling.
+- Earnillion accepts common spelling variants and natural paraphrases, while vague answers such as "money" or "pay" alone do not score.
 - Motion uses interruptible springs (damping ratio + response).
 - Sounds are synthesized with Web Audio.
 - The games respect *reduce motion*, *reduce transparency* and *increase contrast*. Earndle also has a high-contrast colour option.
 
 ## Look
 
-Every screen is set in one golden-hour pixel city, drawn live on a canvas: dithered sky, low sun, skyline with lit windows, street lamps and a passing bus. In Earnillion your own tower stands in the middle of the street and climbs floor by floor with each answer. Type is Jersey 10 (titles) and Tiny5 (everything else), both from Google Fonts. Design notes live in `DESIGN.md`.
+Every screen is set in one golden-hour pixel city, drawn live on a canvas: dithered sky, low sun, skyline with lit windows, street lamps and a passing bus. In Earnillion your own tower climbs floor by floor with each answer. Type is Jersey 10 (titles) and Tiny5 (everything else), both from Google Fonts. The custom 1200 × 630 share preview is `assets/og-image.png`. Design notes live in `DESIGN.md`.
 
 ```
 index.html            hub

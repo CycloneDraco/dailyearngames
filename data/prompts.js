@@ -212,7 +212,7 @@ window.DEG_PROMPTS = [
   id: "taxwords",
   q: "Name a word or form to do with filing taxes",
   a: [
-    ["Refund", 3, "tax refund", "refunds"],
+    ["Refund", 3, "tax refund", "refunds", "taxes back", "money back from tax"],
     ["T4", 4, "t4 slip", "t4s"],
     ["Tax return", 5, "return", "income tax return", "returns"],
     ["CRA", 6, "canada revenue agency", "revenue canada"],

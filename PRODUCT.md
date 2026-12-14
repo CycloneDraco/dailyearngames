@@ -10,10 +10,10 @@ web
 Grade 12 students in a British Columbia financial-literacy lesson, plus the teacher who runs it. Students play on their own phones (portrait, touch) and on school laptops or Chromebooks (keyboard and trackpad). The teacher also projects games on the classroom screen, so key text has to read from the back of the room.
 
 ## Product Purpose
-Four short daily puzzle games about earning money (jobs, paycheques, deductions, banking, budgets). They make the lesson's vocabulary and BC facts stick through play. Success means a class can play a round in a few minutes, compare results, and talk about why answers scored the way they did.
+Three short daily puzzle games about earning money (jobs, paycheques, deductions, banking, budgets). They make the lesson's vocabulary and BC facts stick through play. Success means a class can play a round in a few minutes and compare results.
 
 ## Positioning
-Every game uses earning-money content written for BC students in 2026 (minimum wage, CPP/EI, BC banks and credit unions, youth employment rules). The two survey games share one prompt pool but reward opposite answers (rare vs. popular), which gives the class a built-in discussion.
+Every game uses earning-money content written for BC students in 2026 (minimum wage, CPP/EI, BC banks and credit unions, youth employment rules). Earnillion rewards rarer answers; the other games cover word groups and money vocabulary.
 
 ## Operating Context
 - Played in class in groups of 3–4 per device, or alone on phones.

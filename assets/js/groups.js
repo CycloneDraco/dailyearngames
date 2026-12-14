@@ -66,7 +66,7 @@
   }
   function levelOfWord(w) { return S.puz.groups[S.groupOf[w]].level; }
   function label() {
-    return "Earnnections · " + (S.mode === "daily" ? "Daily" : "Unlimited");
+    return "Earnnections " + (S.mode === "daily" ? "Daily" : "Unlimited");
   }
 
   /* ---------- rendering ---------- */

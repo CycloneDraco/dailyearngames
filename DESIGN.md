@@ -43,10 +43,10 @@ typography:
     letterSpacing: "normal"
   label:
     fontFamily: "Tiny5, ui-monospace, monospace"
-    fontSize: "0.8rem"
+    fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.2
-    letterSpacing: "0.16em"
+    letterSpacing: "normal"
 rounded:
   none: "0px"
 spacing:
@@ -79,11 +79,6 @@ components:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.paper-ink}"
     rounded: "{rounded.none}"
-  notice:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.paper-ink}"
-    rounded: "{rounded.none}"
-    padding: "18px 20px"
 ---
 
 ## Overview
@@ -92,15 +87,15 @@ Every screen is the same golden-hour pixel downtown, drawn live on a canvas (`as
 
 The look was guided by a screenshot of another daily game the user liked (pixel sky, letter-spaced pixel type, glowing bordered buttons) but the world is original: a city at sunset, not an ocean; a tower you build, not a depth meter; gold sign lettering, not a split-colour title.
 
-Motion is Apple-style: springs for anything that moves (segmented control, sheets, score counters, cards), instant press feedback, and nothing that blocks input. The one stepped motion is on purpose: in Earnillion your tower climbs one floor at a time, a click per floor, slow at the start and end and fast through the middle.
+Motion uses interruptible springs for the segmented control, sheets, score counters and cards, with instant press feedback. Earnillion's tower climbs one floor at a time, slow at the start and end and fast through the middle. The city draws at 24 fps while positions snap to whole canvas pixels; reduced motion holds the scene still.
 
 ## Colors
 
 - **Ground** (`#15102A` and its steps `ground-2`…`ground-4`) is the night-side plum navy everything sits on. `outline` (`#0D0819`) is the pixel outline around every frame, tile and key.
 - **Gold** (`#F6C453`) is the one accent: primary buttons, the selected segment, frames on the directory and active cards, sign lettering. `gold-hi` for small highlighted caps, `gold-lo` and `gold-deep` for bevel shadows and the sign's extrusion.
 - **Ink** (`#FFF4DC`, cream) for text; `ink-2` (10.7:1 on ground) for secondary text and `ink-3` (7.1:1) for quiet labels.
-- **Cash green** (`#5EE08C`) only for points gained and Earndle's correct letters. **Coral** (`#FF8A6B`) only for urgency (the last 5 seconds) and the notice pin.
-- **Paper** (`#F3E6C8` with `paper-ink`) for things you pick up: Earnnections tiles and the classroom notice.
+- **Cash green** (`#5EE08C`) only for points gained and Earndle's correct letters. **Coral** (`#FF8A6B`) only for urgency (the last 5 seconds).
+- **Paper** (`#F3E6C8` with `paper-ink`) for Earnnections tiles.
 - **Group levels** in Earnnections: `level-1` cash green, `level-2` transit blue, `level-3` sunset orange, `level-4` gold. Dark ink `#1A1430` on all of them (6.7:1 or better).
 - Earndle's high-contrast option swaps correct and present to orange `#FF9A4D` and blue `#6CB6FF`.
 - Tower materials in Earnillion follow the coins: copper for a penny, three steps of silver for nickel, dime and quarter, gold for a loonie, gold with silver sides for a toonie.
@@ -109,12 +104,12 @@ Motion is Apple-style: springs for anything that moves (segmented control, sheet
 
 - **Jersey 10** for anything that reads as a sign: page titles, game names, scores, group names, the answer word. Set in gold with a plum pixel outline and a brown extrusion (`.sign`).
 - **Tiny5** for everything else. It replaced Pixelify Sans because Pixelify's capital C read as an O. Tiny5 has one weight, so `font-synthesis-weight: none` stops browsers smearing fake bold; hierarchy comes from size, colour and tracking, not weight.
-- Labels are uppercase Tiny5 tracked `.12em`–`.24em`. Body and prompts stay in sentence case.
-- Functional text never goes below 11px.
+- Labels use sentence case Tiny5 with no tracking. Functional labels start at 14px for phone and projector readability.
+- Headings may use uppercase sign lettering. Control and status text stays in sentence case.
 
 ## Layout
 
-- Hub: a full-width city scene with the title in the sky and a "Play now" link down to the game directory; a gold-framed directory board, then one paper notice.
+- Hub: a full-width city scene with the title in the sky and a "Play now" link down to the game directory; a gold-framed directory board is the main destination.
 - Earnillion: the city fills the screen. The HUD sits at the top, your tower stands centred on the street (at 56% of the height), and the prompt and answer cards sit low, just above the answer bar, so the sky stays clear for the tower.
 - Earnnections and Earndle: a short skyline strip as the top bar (title as a sign, pixel icon buttons), with the game on the dark ground below. On narrow screens the back link becomes icon-only.
 - Content columns cap at 540–680px; everything works from 360px wide up to a projector.
@@ -131,11 +126,14 @@ Square corners everywhere (`border-radius: 0`). Borders are 2–3px. Icons are d
 
 - **Buttons**: `.btn` (dark, bordered), `.btn-primary` (gold), `.btn-hero` (tall, dark with a gold border and stepped glow), `.icon-btn` (dark square). All press down 2px instantly.
 - **Segmented control** (`.seg`): Daily / Unlimited, with a gold block that slides on a spring.
+- The two buttons in that selector are one control: the gold block marks the selected mode, while the other option stays dark. A static scanner sees adjacent choices as adjacent filled actions; this is intentional.
 - **Directory row** (`.dir-row`): pixel art, game name in Jersey 10, a status pill, a one-line description, Daily and Unlimited buttons.
 - **Tower** (Earnillion): a canvas drawn at the city's pixel size. Each answer adds a block of floors with a bright cornice on top, each coin double the one below: penny 1, nickel 3, dime 6, quarter 12, loonie 24, toonie 48. Seven toonies (336 floors) reach a dashed "Edge of space" line. Once the roof would pass the HUD, the city slides down so the roof stays in view and dithered sky darkening to starry black fills in above. Every climb takes about the same time (0.9 s for a penny, 1.6 s for a toonie), easing in and out so big blocks rush through the middle floors. A "+N floors" sign rises above the roof when a block finishes.
+- **Earnillion answer matching**: exact answers and aliases first, then a small typo allowance, then phrase matching for natural paraphrases. A fully named answer beats a broader partial match; known wrong answers keep their correction. Generic one-word entries like "money" or "pay" are ignored.
 - **Reveal card**: coin, coin name, your answer and points on one row, then one line of flavour and Next.
 - **Tiles and keys**: paper tiles (selected = violet with a gold border), Earndle cells and keys with bevels in the state colour.
 - **Sheets** and **toasts** for results, help and settings; sheets are gold-framed and dismiss with a flick.
+- **Share preview**: `assets/og-image.png` is an original 1200 × 630 pixel-city scene drawn from this project's palette. The PNG metadata records its provenance; every route uses Open Graph and large-card social metadata.
 
 ## Do's and Don'ts
 
@@ -146,3 +144,9 @@ Square corners everywhere (`border-radius: 0`). Borders are 2–3px. Icons are d
 - Don't add a label above a heading; headings stand alone with a caption under them if needed.
 - Don't show pool sizes, per-round counts, best scores or day numbers; the user asked for them removed.
 - Don't use the reference game's ocean, boat, depth meter, split-colour title or copy, or any other game's exact name.
+
+## Review Notes
+
+- Hallmark's kept-brand sweep: zero failures and zero unwaived reflex findings. Its 89 4px-rhythm findings are waived because the city canvas deliberately uses 3px phone pixels and 4px desktop pixels, with bevels and tap targets aligned to those pixel grids.
+- Two scanner warnings remain on the game screens: it counts the Daily and Unlimited options as two adjacent filled actions. They are one segmented selector with a single gold selected state, so the control remains as designed.
+- Hallmark's browser-render tier was unavailable because its local Puppeteer dependency is not installed. The pages still require a live visual check at phone and desktop sizes before considering the redesign finished.

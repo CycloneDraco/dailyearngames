@@ -1,6 +1,7 @@
 /* Where did my $20 go?: shared core (springs, sheets, toasts, sound, storage, daily seeding) */
 (function () {
   "use strict";
+  document.documentElement.classList.add("js");
   var DEG = (window.DEG = window.DEG || {});
 
   /* ---------- tiny DOM helpers ---------- */

@@ -1,7 +1,7 @@
 /* Where did my $20 go?: the golden-hour pixel city every screen is set in.
    Drawn into a low-resolution canvas and scaled up with crisp pixels.
    Static layers are pre-rendered; only clouds, blinkers, window lights and the bus move,
-   on a stepped ~11 fps clock (pixel time), and nothing moves with reduced motion. */
+   on a 24 fps clock with pixel-snapped positions, and nothing moves with reduced motion. */
 (function () {
   "use strict";
   var DEG = window.DEG;
@@ -197,7 +197,7 @@
 
     function loop(now) {
       raf = requestAnimationFrame(loop);
-      if (now - last < 90) return; // stepped pixel time
+      if (now - last < 42) return; // 24 fps; draw coordinates still snap to whole pixels
       last = now;
       flicker(now);
       draw(now);

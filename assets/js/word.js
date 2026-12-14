@@ -65,7 +65,7 @@
   function save() {
     DEG.store.set(S.mode === "daily" ? dailyKey() : "word:unl", { idx: S.idx, rows: S.rows, done: S.done, won: S.won });
   }
-  function label() { return "Earndle · " + (S.mode === "daily" ? "Daily" : "Unlimited"); }
+  function label() { return "Earndle " + (S.mode === "daily" ? "Daily" : "Unlimited"); }
 
   /* ---------- rendering ---------- */
   function buildBoard() {

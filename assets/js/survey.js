@@ -107,7 +107,60 @@
       });
       return best;
     };
-    return fuzzy(p._k, (i) => ({ kind: "answer", a: p.a[i] })) || fuzzy(p._w, (i) => ({ kind: "wrong", w: p.wrong[i] }));
+    const near = fuzzy(p._k, (i) => ({ kind: "answer", a: p.a[i] })) || fuzzy(p._w, (i) => ({ kind: "wrong", w: p.wrong[i] }));
+    if (near) return near;
+
+    // Accept short, natural paraphrases after precise spelling checks. Broad words
+    // such as "pay" or "job" never match by themselves; a specific topic must remain.
+    const FILLER = new Set((
+      "a an and as at by can could did do does for from get gets getting give gives got have had he her hers him his i if in is it its like me my of off on one or our out per she so some than that the their them then there they this to us was we were what when where which who why with would you your " +
+      "anything something someone somebody anyone anything thing things stuff kind sort type name tell say called like besides other also the government governments take takes took taken taking deduct deducted deducted payroll employer government"
+    ).split(/\s+/).filter(Boolean));
+    const GENERIC = new Set(("money pay job work plan account card fee cost bill company people time thing stuff file").split(/\s+/));
+    const SYNONYM = { hourly: "wage", wages: "wage", withheld: "deduct", withholding: "deduct", withhold: "deduct" };
+    const stem = (word) => {
+      let w = singular(word);
+      const suffixes = ["ations", "ation", "ments", "ment", "ings", "ing", "ions", "ion", "ers", "er", "ed"];
+      for (const suffix of suffixes) {
+        if (w.endsWith(suffix) && w.length - suffix.length >= 3) {
+          w = w.slice(0, -suffix.length);
+          if (/(.)\1$/.test(w)) w = w.slice(0, -1);
+          break;
+        }
+      }
+      return w;
+    };
+    const tokens = (s) => norm(s).split(" ").filter((w) => w && !FILLER.has(w)).map(stem).map((w) => SYNONYM[w] || w).filter((w) => w.length > 1);
+    const useful = (ts) => ts.filter((t) => !GENERIC.has(t));
+    const inputTokens = useful(tokens(input));
+    if (!inputTokens.length) return null;
+
+    const general = (lists, make, score) => {
+      const found = [];
+      lists.forEach((aliases, i) => aliases.forEach((alias) => {
+        const phrase = useful(tokens(alias));
+        if (!phrase.length) return;
+        const inputSet = new Set(inputTokens), phraseSet = new Set(phrase);
+        const phraseInsideInput = phrase.every((t) => inputSet.has(t));
+        const inputInsidePhrase = inputTokens.every((t) => phraseSet.has(t));
+        if (phraseInsideInput || inputInsidePhrase) found.push({ i, length: phrase.length, rank: score(i), c1: phraseInsideInput });
+      }));
+      if (!found.length) return null;
+      // A full listed phrase inside the player's wording wins; otherwise the
+      // broadest partial answer earns the commonest (lowest rarity) match.
+      const contained = found.filter((m) => m.c1).sort((a, b) => b.length - a.length || a.i - b.i);
+      const pick = contained[0] || found.sort((a, b) => a.rank - b.rank || a.length - b.length || a.i - b.i)[0];
+      return { result: make(pick.i), length: pick.length, rank: pick.rank, contained: pick.c1 };
+    };
+    const answerPhrases = p.a.map((a) => [a[0]].concat(a.slice(2)));
+    const wrongPhrases = (p.wrong || []).map((w) => [w[0]].concat(w.slice(2)));
+    const ans = general(answerPhrases, (i) => ({ kind: "answer", a: p.a[i] }), (i) => Number(p.a[i][1]) || 0);
+    const wrong = general(wrongPhrases, (i) => ({ kind: "wrong", w: p.wrong[i] }), () => 0);
+    // A specific listed wrong phrase beats a broader answer that only shares
+    // one token (e.g. property tax should not become income tax).
+    if (wrong && wrong.contained && (!ans || !ans.contained || wrong.length > ans.length)) return wrong.result;
+    if (ans) return ans.result;
+    return wrong ? wrong.result : null;
   }
 
   /* ---------------- state ---------------- */
@@ -126,7 +179,7 @@
   const BACK = `<a class="back-link" href="../">${DEG.icon("back", 18)}Games</a>`;
   const legend = RARE
     ? RARE_TIERS.map((t) => `<div>${coinSVG(t.key, 32)}<span><b>${t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.pts} pts</span></div>`).join("")
-    : COMMON_TIERS.map((t) => `<div>${floorBadge(t, 32)}<span><b>${t.name === "CEO" || t.name === "VP" ? t.name : t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.rankText} · ${t.pts}</span></div>`).join("");
+    : COMMON_TIERS.map((t) => `<div>${floorBadge(t, 32)}<span><b>${t.name === "CEO" || t.name === "VP" ? t.name : t.name[0] + t.name.slice(1).toLowerCase()}</b>${t.rankText} / ${t.pts}</span></div>`).join("");
   const CTA_ICON = RARE ? coinSVG("loonie", 28) : DEG.icon("up", 22);
 
   app.innerHTML = `
@@ -518,7 +571,7 @@
   function shareText() {
     const label = S.mode === "daily" ? "Daily" : "Unlimited";
     const marks = S.results.map((r) => (r.tier ? (RARE ? tierByKey(r.tier).label : tierByKey(r.tier).short) : "—")).join(" ");
-    return `${CFG.name} · ${label}\n${S.score}/${ROUND * 100} pts · ${titleFor(S.score)}\n${marks}\n${DEG.siteUrl()}`;
+    return `${CFG.name} ${label}\n${S.score}/${ROUND * 100} points, ${titleFor(S.score)}\n${marks}\n${DEG.siteUrl()}`;
   }
 
   function showDone() {
@@ -528,7 +581,7 @@
       <div class="done-head">
         <h1 class="sr-only">${esc(CFG.name)} results</h1>
         <div class="big sign num" id="bigScore">0</div>
-        <p class="big-unit outlined">pts · ${daily ? "Daily" : "Unlimited round"}</p>
+        <p class="big-unit outlined">points for ${daily ? "Daily" : "Unlimited"}</p>
         <p class="rank">${esc(titleFor(S.score))}</p>
         <p class="tower-note outlined">${floorsOf(S.results).length >= MAX_FLOORS ? "Your tower reached the edge of space" : "Your tower"}: <b class="num">${floorsOf(S.results).length}</b> floors</p>
       </div>
@@ -613,9 +666,9 @@
     if (S.pendingMode === "daily") {
       const st = DEG.store.get(dailyKey(), null);
       const sameDay = st && st.ids && st.ids.join() === dailyIds().join();
-      if (sameDay && st.done) { startLabel.textContent = "See today’s results"; introMeta.textContent = `Done today · ${st.score} pts`; }
+      if (sameDay && st.done) { startLabel.textContent = "See today’s results"; introMeta.textContent = `Done today: ${st.score} points`; }
       else if (sameDay && st.results && st.results.length) { startLabel.textContent = "Resume daily"; introMeta.textContent = `Prompt ${Math.min(ROUND, st.results.length + 1)} of ${ROUND}`; }
-      else { startLabel.textContent = "Start daily"; introMeta.textContent = `One try · ${SECONDS} seconds a prompt`; }
+      else { startLabel.textContent = "Start daily"; introMeta.textContent = `One try, ${SECONDS} seconds per prompt`; }
     } else {
       startLabel.textContent = "Start Unlimited";
       introMeta.textContent = "";
