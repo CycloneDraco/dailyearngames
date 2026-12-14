@@ -112,7 +112,6 @@ window.DEG_PROMPTS = [
     ["Commission", 8, "commissions", "sales commission"],
     ["Selling stuff", 10, "selling things", "reselling", "selling online", "sell things", "flipping", "selling clothes", "selling"],
     ["Bonus", 12, "bonuses"],
-    ["Allowance", 15, "pocket money"],
     ["Own business", 15, "start a business", "running a business", "entrepreneur", "self employed", "self employment", "business"],
     ["Investing", 18, "investments", "stocks", "stock market"],
     ["Side hustle", 20, "side gig", "side job"],
@@ -150,6 +149,7 @@ window.DEG_PROMPTS = [
     "Day rate": "A flat amount per day worked. Common in film crews and contracting."
   },
   wrong: [
+    ["Allowance", "An allowance is money given to you; it is not earned income.", "pocket money"],
     ["Overtime", "Overtime is still hourly pay, just at 1.5× or 2× the rate.", "overtime pay", "time and a half"],
     ["Minimum wage", "That IS an hourly wage: $18.25/hr in BC since June 1, 2026.", "min wage"],
     ["Lottery", "That’s luck, not earning, and you must be 19 to buy tickets in BC.", "lotto", "lottery tickets", "gambling"],
@@ -801,7 +801,7 @@ window.DEG_PROMPTS = [
 },
 {
   id: "savemoney",
-  q: "Name a way to save money as a teen",
+  q: "Name a habit or strategy a teen can use to save money",
   a: [
     ["Pack a lunch", 6, "bring lunch", "packed lunch", "bring your own lunch", "make lunch"],
     ["Eat out less", 8, "stop eating out", "dont eat out", "less takeout", "cook at home"],
@@ -820,7 +820,6 @@ window.DEG_PROMPTS = [
     ["Track spending", 30, "track your spending", "spending tracker", "budget app"],
     ["Make coffee at home", 35, "skip starbucks", "home coffee", "less coffee"],
     ["Savings goals", 35, "set a goal", "savings goal", "set goals"],
-    ["Sell stuff you don’t use", 40, "sell old stuff", "sell clothes", "sell things", "declutter"],
     ["Buy no-name brands", 45, "no name", "generic brands", "store brand", "generic"],
     ["Buy in bulk", 45, "bulk", "costco"],
     ["TFSA", 50, "tax free savings account"],
@@ -838,8 +837,8 @@ window.DEG_PROMPTS = [
     ["Cashback apps", 70, "cash back", "rakuten", "cashback"],
     ["Homemade gifts", 70, "diy gifts", "make gifts"],
     ["Envelope method", 75, "cash envelopes", "envelope system", "cash only"],
-    ["Delete shopping apps", 80, "delete amazon", "delete temu", "delete apps"],
-    ["Unsubscribe from promo emails", 85, "unsubscribe", "unsubscribe from emails"]
+    ["Delete shopping apps", 90, "delete amazon", "delete temu", "delete apps"],
+    ["Unsubscribe from promo emails", 95, "unsubscribe", "unsubscribe from emails"]
   ],
   why: {
     "Pay yourself first": "Move money to savings the day you get paid, before you spend anything.",
@@ -848,6 +847,9 @@ window.DEG_PROMPTS = [
     "Unsubscribe from promo emails": "Sale emails are designed to make you buy things you weren’t planning to."
   },
   wrong: [
+    ["Getting a job", "A job earns money; it does not save money by itself.", "job", "get a job", "part-time job", "part time job", "work more hours"],
+    ["Allowance", "Allowance is money received, not a saving habit.", "pocket money"],
+    ["Selling things", "Selling items brings in money; this prompt asks how to save the money you have.", "sell stuff", "sell things", "selling items", "sell items", "sell old stuff", "sell clothes"],
     ["Buy now, pay later", "You still pay, and missed payments add fees.", "afterpay", "klarna", "bnpl"],
     ["Payday loans", "One of the most expensive ways to borrow. The opposite of saving.", "payday loan"],
     ["Credit card", "Carrying a balance can cost 20%+ interest.", "use a credit card"]

@@ -155,7 +155,7 @@
     }
 
     function drawBus(now) {
-      if (st.hz >= st.H || o.bus === false) return;
+      if (st.hz >= st.H || st.H - st.hz < 8 || o.bus === false) return;
       if (!bus && now > nextBus) bus = { x: 0, dir: Math.random() < 0.5 ? 1 : -1, t0: now };
       if (!bus) return;
       var w = 22, speed = 9; // low-res px per second
@@ -163,7 +163,9 @@
       var x = bus.dir > 0 ? -w + dist : st.W - dist;
       if (x > st.W + 2 || x < -w - 2) { bus = null; nextBus = now + 16000 + Math.random() * 18000; return; }
       x = Math.round(x);
-      var y = st.hz - 3;
+      // Keep the whole bus in the foreground roadway. Starting it above the
+      // horizon made half its body appear embedded in the skyline buildings.
+      var y = st.hz + 1;
       ctx.fillStyle = "#EFE1B4"; ctx.fillRect(x, y, w, 6);
       ctx.fillStyle = "#3FAE7A"; ctx.fillRect(x, y + 4, w, 1);
       ctx.fillStyle = "#2A2146"; for (var i = 0; i < 5; i++) ctx.fillRect(x + 2 + i * 4, y + 1, 3, 2);
