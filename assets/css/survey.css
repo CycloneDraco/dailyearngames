@@ -118,7 +118,7 @@ body.survey { overflow-x: clip; overflow-y: hidden; overscroll-behavior: none; }
 /* Answer bar: the timer is a row of pixel cells, one per second */
 .answer-bar {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding: 12px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: 12px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: var(--ground); border-top: 3px solid var(--outline); box-shadow: 0 -3px 0 var(--answer-shadow);
   transition: transform .5s var(--ease), opacity .3s ease;
 }
